@@ -1,0 +1,82 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 21: Locks and Deadlocks
+Resource: Lock and deadlock lab commands
+Purpose: Run the three-session exercise in a disposable PostgreSQL database, with commands grouped by session and execution order.
+
+Prerequisite: a disposable database named lock_lab_db that you can connect to and in which you can create a schema. Open three separate terminal sessions, all connected to that database. Run `psql -X -d lock_lab_db` in each. At each psql prompt, run `\pset pager off`. Execute each numbered step in order; do not paste commands for a waiting worker until its current statement has finished.
+
+1. Observer — setup, once per fresh database:
+CREATE SCHEMA lock_lab;
+CREATE TABLE lock_lab.stock (sku text PRIMARY KEY, on_hand integer NOT NULL CHECK (on_hand >= 0));
+INSERT INTO lock_lab.stock (sku, on_hand) VALUES ('SKU-A', 10), ('SKU-B', 10);
+
+2. Worker A:
+SET application_name = 'lock_lab_a';
+SELECT pg_backend_pid();
+Worker B:
+SET application_name = 'lock_lab_b';
+SELECT pg_backend_pid();
+Record the two returned process IDs and their application names.
+
+3. Blocking — worker A:
+BEGIN;
+UPDATE lock_lab.stock SET on_hand = on_hand - 1 WHERE sku = 'SKU-A';
+Leave this transaction open.
+
+4. Blocking — worker B:
+BEGIN;
+UPDATE lock_lab.stock SET on_hand = on_hand - 1 WHERE sku = 'SKU-A';
+This statement waits. Leave it running.
+
+5. Observer — inspect the wait:
+SELECT a.application_name, a.pid, a.state, a.wait_event_type, a.wait_event, pg_blocking_pids(a.pid) AS blocked_by, a.xact_start, a.query FROM pg_stat_activity AS a WHERE a.datname = current_database() AND a.application_name IN ('lock_lab_a', 'lock_lab_b') ORDER BY a.application_name;
+SELECT a.application_name, l.pid, l.locktype, l.mode, l.granted, l.transactionid, l.waitstart FROM pg_locks AS l JOIN pg_stat_activity AS a ON a.pid = l.pid WHERE a.datname = current_database() AND a.application_name IN ('lock_lab_a', 'lock_lab_b') AND NOT l.granted ORDER BY a.application_name;
+
+6. Resolve blocking — worker A:
+COMMIT;
+Wait until worker B's UPDATE finishes. Worker B:
+COMMIT;
+Observer:
+SELECT sku, on_hand FROM lock_lab.stock ORDER BY sku;
+UPDATE lock_lab.stock SET on_hand = 10;
+
+7. Deadlock — worker A:
+BEGIN;
+UPDATE lock_lab.stock SET on_hand = on_hand - 1 WHERE sku = 'SKU-A';
+Worker B:
+BEGIN;
+UPDATE lock_lab.stock SET on_hand = on_hand - 1 WHERE sku = 'SKU-B';
+
+8. Worker A:
+UPDATE lock_lab.stock SET on_hand = on_hand - 1 WHERE sku = 'SKU-B';
+This statement waits. Observer: rerun the pg_stat_activity query from step 5 and record which process blocks A.
+
+9. Worker B:
+UPDATE lock_lab.stock SET on_hand = on_hand - 1 WHERE sku = 'SKU-A';
+In whichever worker receives the deadlock error, run `\errverbose` to see its full error and process details. In that worker, run:
+ROLLBACK;
+In the other worker, wait for its pending UPDATE to finish successfully, then run:
+COMMIT;
+Observer:
+SELECT sku, on_hand FROM lock_lab.stock ORDER BY sku;
+
+10. Consistent order — observer, after both workers have ended their transactions:
+UPDATE lock_lab.stock SET on_hand = 10;
+Worker A:
+BEGIN;
+UPDATE lock_lab.stock SET on_hand = on_hand - 1 WHERE sku = 'SKU-A';
+Worker B:
+BEGIN;
+UPDATE lock_lab.stock SET on_hand = on_hand - 1 WHERE sku = 'SKU-A';
+B waits. Worker A:
+UPDATE lock_lab.stock SET on_hand = on_hand - 1 WHERE sku = 'SKU-B';
+COMMIT;
+Wait for B's first UPDATE to finish. Worker B:
+UPDATE lock_lab.stock SET on_hand = on_hand - 1 WHERE sku = 'SKU-B';
+COMMIT;
+Observer:
+SELECT sku, on_hand FROM lock_lab.stock ORDER BY sku;
+
+Optional cleanup, only after both worker transactions have ended, in the observer:
+DROP SCHEMA lock_lab CASCADE;
+
+Verified course plan date: 2026-11-04

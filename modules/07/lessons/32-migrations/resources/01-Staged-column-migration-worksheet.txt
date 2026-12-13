@@ -1,0 +1,15 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 32: Migrations
+Resource: Staged column migration worksheet
+Purpose: Record the compatibility contract and approval gates for adapting the example to a populated project table.
+
+Change: customer_note to delivery_note. Replace these example names with the names in your project before executing anything there.
+
+001_expand.sql — Add delivery_note as nullable. Verify existing named-column reads and writes still work. Record any positional INSERT statements, SELECT-star consumers, and dependencies that need attention. Old column authoritative; old and new versions read the old column.
+
+002_transition.sql — Run an initial old-to-new copy. Deploy new writers that update both columns in one statement and transaction; keep all readers on the old column while old writers remain. Record the method and time used to establish that old writers and background jobs have stopped. Run the final old-to-new copy. Require zero mismatches using IS DISTINCT FROM. Switch new readers to the new column, retain dual writes while any old readers remain, and recheck values after representative writes.
+
+003_contract.sql — Record evidence that no old readers or rollback target require customer_note. Review dependencies. In a separately approved release, drop customer_note without CASCADE; then use new-column-only writes.
+
+At each gate, record: authoritative column; active application versions; read and write behavior of each version; check performed and observed result; who approved the next release; and the compatible recovery action if the gate fails. If a gate fails before removal, stop rather than advancing to the next migration.
+
+Verified course plan date: 2026-11-04

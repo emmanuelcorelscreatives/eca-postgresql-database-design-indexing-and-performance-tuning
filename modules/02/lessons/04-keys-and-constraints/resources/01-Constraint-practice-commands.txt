@@ -1,0 +1,81 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 4: Keys and Constraints
+Resource: Constraint practice commands
+Purpose: Run the table definitions and positive and negative tests in one interactive psql session, one statement at a time.
+
+-- Create the temporary tables in this order.
+CREATE TEMP TABLE lesson_customers (
+    customer_id integer CONSTRAINT lesson_customers_pkey PRIMARY KEY,
+    email text NOT NULL,
+    CONSTRAINT lesson_customers_email_key UNIQUE (email),
+    CONSTRAINT lesson_customers_email_nonempty CHECK (btrim(email) <> '')
+);
+
+CREATE TEMP TABLE lesson_orders (
+    order_id integer CONSTRAINT lesson_orders_pkey PRIMARY KEY,
+    order_number text NOT NULL,
+    customer_id integer NOT NULL,
+    CONSTRAINT lesson_orders_order_number_key UNIQUE (order_number),
+    CONSTRAINT lesson_orders_customer_id_fkey
+        FOREIGN KEY (customer_id) REFERENCES lesson_customers (customer_id)
+);
+
+CREATE TEMP TABLE lesson_order_items (
+    order_id integer NOT NULL,
+    line_number integer NOT NULL,
+    quantity integer NOT NULL,
+    CONSTRAINT lesson_order_items_pkey PRIMARY KEY (order_id, line_number),
+    CONSTRAINT lesson_order_items_order_id_fkey
+        FOREIGN KEY (order_id) REFERENCES lesson_orders (order_id),
+    CONSTRAINT lesson_order_items_quantity_check CHECK (quantity > 0)
+);
+
+-- Accepted changes.
+INSERT INTO lesson_customers (customer_id, email)
+VALUES (1, 'alex@example.test'), (2, 'sam@example.test');
+INSERT INTO lesson_orders (order_id, order_number, customer_id)
+VALUES (100, 'WEB-100', 1), (101, 'WEB-101', 2);
+INSERT INTO lesson_order_items (order_id, line_number, quantity)
+VALUES (100, 1, 2), (101, 1, 1);
+
+-- Run each expected failure as a separate statement.
+-- Duplicate primary key.
+INSERT INTO lesson_customers (customer_id, email)
+VALUES (1, 'new@example.test');
+
+-- Duplicate business order number.
+INSERT INTO lesson_orders (order_id, order_number, customer_id)
+VALUES (102, 'WEB-100', 1);
+
+-- Order referring to a nonexistent customer.
+INSERT INTO lesson_orders (order_id, order_number, customer_id)
+VALUES (103, 'WEB-103', 999);
+
+-- Attempt to remove a customer who has an order.
+DELETE FROM lesson_customers WHERE customer_id = 1;
+
+-- Missing required relationship.
+INSERT INTO lesson_orders (order_id, order_number, customer_id)
+VALUES (104, 'WEB-104', NULL);
+
+-- Invalid quantity on insert and update.
+INSERT INTO lesson_order_items (order_id, line_number, quantity)
+VALUES (100, 2, 0);
+UPDATE lesson_order_items
+SET quantity = -3
+WHERE order_id = 100 AND line_number = 1;
+
+-- Missing and whitespace-only emails.
+INSERT INTO lesson_customers (customer_id, email) VALUES (3, NULL);
+INSERT INTO lesson_customers (customer_id, email) VALUES (4, '   ');
+
+-- Duplicate line number within the same order.
+INSERT INTO lesson_order_items (order_id, line_number, quantity)
+VALUES (100, 1, 5);
+
+-- Inspect the rows that remain.
+SELECT customer_id, email FROM lesson_customers ORDER BY customer_id;
+SELECT order_id, order_number, customer_id FROM lesson_orders ORDER BY order_id;
+SELECT order_id, line_number, quantity
+FROM lesson_order_items ORDER BY order_id, line_number;
+
+Verified course plan date: 2026-11-04

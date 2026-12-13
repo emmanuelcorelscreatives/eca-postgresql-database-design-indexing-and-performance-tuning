@@ -1,0 +1,27 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 18: Guided Build: Indexes and Execution Plans
+Resource: comparison-notes.txt
+Purpose: Record observed read benefits, identical results, index storage, and write costs without supplying invented measurements.
+
+Environment and run date:
+PostgreSQL version and host notes:
+Committed rows: orders ______; order_items ______
+Other substantial workload during measurements:
+
+Q1 — customer 42, most recent 20 orders
+Before: major plan operations ______; first Execution Time ______ ms; repeat Execution Time ______ ms; repeat buffer observations ______
+After: major plan operations ______; first Execution Time ______ ms; repeat Execution Time ______ ms; repeat buffer observations ______
+Observed repeat-run difference ______; interpretation ______
+
+Q2 — product 17, line count and units
+Before: major plan operations ______; first Execution Time ______ ms; repeat Execution Time ______ ms; repeat buffer observations ______
+After: major plan operations ______; first Execution Time ______ ms; repeat Execution Time ______ ms; repeat buffer observations ______
+Observed repeat-run difference ______; interpretation ______
+
+Result comparison command and observed outcome:
+orders_customer_recent_idx size ______ bytes
+order_items_product_idx size ______ bytes
+Orders INSERT probe: before ______ ms; after ______ ms; observation ______
+Order-items INSERT probe: before ______ ms; after ______ ms; observation ______
+Overall decision for this measured workload and reason:
+
+Verified course plan date: 2026-11-04

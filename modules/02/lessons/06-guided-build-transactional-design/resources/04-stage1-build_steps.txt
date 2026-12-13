@@ -1,0 +1,19 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 6: Guided Build: Transactional Design
+Resource: stage1/build_steps.txt
+Purpose: Exact command sequence and comparison points to retain with the SQL files; generated output belongs in build_environment.txt.
+
+Run from the directory containing stage1, using a PostgreSQL connection that can create an exercise database and its objects. Start with an empty database name.
+
+psql --version
+createdb order_lab
+psql -X -v ON_ERROR_STOP=1 -1 -d order_lab -f stage1/001_schema.sql
+psql -X -d order_lab -c "\d order_app.order_items"
+psql -X -v ON_ERROR_STOP=1 -1 -d order_lab -f stage1/002_seed.sql
+psql -X -v ON_ERROR_STOP=1 -d order_lab -f stage1/003_check.sql
+psql --version > stage1/build_environment.txt
+psql -X -v ON_ERROR_STOP=1 -d order_lab -c "SELECT current_database() AS database_name, current_setting('server_version') AS server_version, current_setting('TimeZone') AS time_zone, current_setting('server_encoding') AS server_encoding, current_setting('standard_conforming_strings') AS standard_conforming_strings;" >> stage1/build_environment.txt
+
+Compare the check output with the saved seed: schema version 1; 2 customers; 2 products; 2 orders; 3 order items. Read generated IDs and applied_at from the actual run. Supply the same required host, port, and database-user connection options to the commands that connect to PostgreSQL in your environment. Retain these files and the generated environment record together; do not replace observed output with expected values.
+
+
+Verified course plan date: 2026-11-04

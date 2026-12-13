@@ -1,0 +1,36 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 48: Guided Build: Capstone Tuning Report
+Resource: manifest.txt
+Purpose: Example complete relative-path inventory; adapt filenames to the actual tested files before running the checker.
+
+README.md
+manifest.txt
+schema/001_schema.sql
+schema/002_indexes.sql
+queries/README.md
+queries/order_summary.sql
+queries/stock_check.sql
+tests/integrity.sql
+tests/integrity-results.md
+tests/query-results.md
+evidence/baseline.md
+evidence/before-plan-q1.txt
+evidence/after-plan-q1.txt
+evidence/before-plan-q2.txt
+evidence/after-plan-q2.txt
+evidence/result-check.md
+report/tuning.md
+decisions/record.md
+recovery/runbook.md
+recovery/restore-check.md
+operations/handover.md
+stages/01-transactional.md
+stages/02-queries.md
+stages/03-indexes.md
+stages/04-concurrency.md
+stages/05-operations.md
+stages/06-evolution.md
+stages/07-recovery.md
+stages/08-capstone.md
+tools/check_paths.py
+
+Verified course plan date: 2026-11-04

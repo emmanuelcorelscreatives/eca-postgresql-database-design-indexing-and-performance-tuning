@@ -1,0 +1,101 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 25: Challenge and Review: Concurrency and Transactions
+Resource: Concurrency challenge: setup, two-session replay, and checks
+Purpose: Provide a reproducible conflict, complete retry, intermediate checkpoint, and final inventory reconciliation.
+
+Use a disposable database. Run `createdb orders_review25` once, then open two terminals with `psql -d orders_review25`. Run SETUP in either terminal before beginning the session replay. The SETUP reset removes the entire concurrency_review_25 schema; do not use that schema name for other work.
+
+SETUP — execute together before opening either transaction:
+DROP SCHEMA IF EXISTS concurrency_review_25 CASCADE;
+CREATE SCHEMA concurrency_review_25;
+CREATE TABLE concurrency_review_25.stock (
+    product_id integer PRIMARY KEY,
+    qty integer NOT NULL CHECK (qty >= 0)
+);
+CREATE TABLE concurrency_review_25.transfers (
+    request_id text PRIMARY KEY,
+    from_product integer NOT NULL REFERENCES concurrency_review_25.stock(product_id),
+    to_product integer NOT NULL REFERENCES concurrency_review_25.stock(product_id),
+    qty integer NOT NULL CHECK (qty > 0),
+    CHECK (from_product <> to_product)
+);
+CREATE TABLE concurrency_review_25.movements (
+    request_id text NOT NULL REFERENCES concurrency_review_25.transfers(request_id),
+    product_id integer NOT NULL REFERENCES concurrency_review_25.stock(product_id),
+    delta integer NOT NULL CHECK (delta <> 0),
+    PRIMARY KEY (request_id, product_id)
+);
+INSERT INTO concurrency_review_25.stock (product_id, qty) VALUES (1, 10), (2, 8);
+SELECT product_id, qty FROM concurrency_review_25.stock ORDER BY product_id;
+
+Execute each block in this order. Finish a block before moving to the next one. If a guarded UPDATE returns no row, ROLLBACK that transaction rather than continuing. In interactive psql, leave ON_ERROR_ROLLBACK disabled for this exercise.
+
+SESSION A — start, then pause:
+\set ON_ERROR_ROLLBACK off
+BEGIN;
+SELECT product_id, qty FROM concurrency_review_25.stock WHERE product_id = 2 FOR NO KEY UPDATE;
+
+SESSION B — begin the attempt and make early writes, then pause:
+\set ON_ERROR_ROLLBACK off
+BEGIN;
+UPDATE concurrency_review_25.stock SET qty = qty - 2 WHERE product_id = 1 AND qty >= 2 RETURNING product_id, qty;
+INSERT INTO concurrency_review_25.transfers VALUES ('B-25', 1, 2, 2);
+INSERT INTO concurrency_review_25.movements VALUES ('B-25', 1, -2);
+
+SESSION B — provoke the conflict while A remains open; display the error code immediately after the failed SELECT:
+SELECT product_id, qty FROM concurrency_review_25.stock WHERE product_id = 2 FOR NO KEY UPDATE NOWAIT;
+\echo :SQLSTATE
+ROLLBACK;
+
+SESSION A — finish and commit:
+UPDATE concurrency_review_25.stock SET qty = qty - 3 WHERE product_id = 2 AND qty >= 3 RETURNING product_id, qty;
+UPDATE concurrency_review_25.stock SET qty = qty + 3 WHERE product_id = 1 RETURNING product_id, qty;
+INSERT INTO concurrency_review_25.transfers VALUES ('A-25', 2, 1, 3);
+INSERT INTO concurrency_review_25.movements VALUES ('A-25', 2, -3);
+INSERT INTO concurrency_review_25.movements VALUES ('A-25', 1, 3);
+COMMIT;
+
+CHECKPOINT — run after A commits and before B retries:
+SELECT product_id, qty FROM concurrency_review_25.stock ORDER BY product_id;
+SELECT * FROM concurrency_review_25.transfers ORDER BY request_id;
+SELECT * FROM concurrency_review_25.movements ORDER BY request_id, product_id;
+
+Expected checkpoint, provided the specified commands all succeeded: product 1 = 13; product 2 = 5; one transfer identified by A-25; two A-25 movements; no B-25 rows. Compare with actual output and preserve any difference.
+
+SESSION B — retry the entire transfer in a fresh transaction:
+BEGIN;
+UPDATE concurrency_review_25.stock SET qty = qty - 2 WHERE product_id = 1 AND qty >= 2 RETURNING product_id, qty;
+INSERT INTO concurrency_review_25.transfers VALUES ('B-25', 1, 2, 2);
+INSERT INTO concurrency_review_25.movements VALUES ('B-25', 1, -2);
+SELECT product_id, qty FROM concurrency_review_25.stock WHERE product_id = 2 FOR NO KEY UPDATE NOWAIT;
+UPDATE concurrency_review_25.stock SET qty = qty + 2 WHERE product_id = 2 RETURNING product_id, qty;
+INSERT INTO concurrency_review_25.movements VALUES ('B-25', 2, 2);
+COMMIT;
+
+FINAL CHECKS — run after B commits:
+SELECT product_id, qty FROM concurrency_review_25.stock ORDER BY product_id;
+SELECT SUM(qty) AS total_qty FROM concurrency_review_25.stock;
+SELECT * FROM concurrency_review_25.transfers ORDER BY request_id;
+SELECT * FROM concurrency_review_25.movements ORDER BY request_id, product_id;
+SELECT request_id, COUNT(*) AS movement_rows, SUM(delta) AS net_delta
+FROM concurrency_review_25.movements
+GROUP BY request_id
+ORDER BY request_id;
+SELECT s.product_id, s.qty,
+       CASE s.product_id WHEN 1 THEN 10 ELSE 8 END
+           + COALESCE(SUM(m.delta), 0) AS ledger_qty
+FROM concurrency_review_25.stock AS s
+LEFT JOIN concurrency_review_25.movements AS m USING (product_id)
+GROUP BY s.product_id, s.qty
+ORDER BY s.product_id;
+SELECT t.request_id, t.from_product, t.to_product, t.qty,
+       COUNT(m.product_id) AS movement_rows,
+       COALESCE(SUM(m.delta) FILTER (WHERE m.product_id = t.from_product), 0) AS debit,
+       COALESCE(SUM(m.delta) FILTER (WHERE m.product_id = t.to_product), 0) AS credit
+FROM concurrency_review_25.transfers AS t
+LEFT JOIN concurrency_review_25.movements AS m ON m.request_id = t.request_id
+GROUP BY t.request_id, t.from_product, t.to_product, t.qty
+ORDER BY t.request_id;
+
+Expected final state, conditional on successful execution: stock quantities 11 and 7, total 18, transfer identifiers A-25 and B-25 exactly once each, and two movements per transfer summing to zero. The last query should show debit = -qty and credit = qty for each transfer. Save actual output from both checkpoints and the failed lock alongside the commands and event order.
+
+Verified course plan date: 2026-11-04

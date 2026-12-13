@@ -1,0 +1,39 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 45: Measured Comparison
+Resource: Order-list comparison commands
+Purpose: Provide a repeatable psql demonstration using two already prepared copies of the same project data.
+
+Adapt the database, table, and column names to your established project schema. Run from one local working directory. The tuned database must already contain only the intended tested change relative to the baseline copy. Keep the same connection role and session formatting.
+
+psql -X -d orders_baseline
+SELECT current_database(), current_setting('server_version'), current_setting('work_mem'), current_setting('max_parallel_workers_per_gather');
+SELECT count(*) FROM orders;
+SELECT indexname, indexdef FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'orders' ORDER BY indexname;
+\copy (SELECT order_id, customer_id, placed_at FROM orders WHERE customer_id = 42 ORDER BY placed_at DESC, order_id DESC LIMIT 20) TO 'baseline_results.csv' WITH (FORMAT csv, HEADER true)
+EXPLAIN (ANALYZE, BUFFERS) SELECT order_id, customer_id, placed_at FROM orders WHERE customer_id = 42 ORDER BY placed_at DESC, order_id DESC LIMIT 20;
+\o baseline_runs.txt
+EXPLAIN (ANALYZE, BUFFERS) SELECT order_id, customer_id, placed_at FROM orders WHERE customer_id = 42 ORDER BY placed_at DESC, order_id DESC LIMIT 20;
+\g
+\g
+\o
+\c orders_tuned
+SELECT current_database(), current_setting('server_version'), current_setting('work_mem'), current_setting('max_parallel_workers_per_gather');
+SELECT count(*) FROM orders;
+SELECT indexname, indexdef FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'orders' ORDER BY indexname;
+\copy (SELECT order_id, customer_id, placed_at FROM orders WHERE customer_id = 42 ORDER BY placed_at DESC, order_id DESC LIMIT 20) TO 'tuned_results.csv' WITH (FORMAT csv, HEADER true)
+EXPLAIN (ANALYZE, BUFFERS) SELECT order_id, customer_id, placed_at FROM orders WHERE customer_id = 42 ORDER BY placed_at DESC, order_id DESC LIMIT 20;
+\o tuned_runs.txt
+EXPLAIN (ANALYZE, BUFFERS) SELECT order_id, customer_id, placed_at FROM orders WHERE customer_id = 42 ORDER BY placed_at DESC, order_id DESC LIMIT 20;
+\g
+\g
+\o
+\q
+
+On Linux or macOS, in the same working directory:
+diff -u baseline_results.csv tuned_results.csv
+
+On Windows, compare the same two files in PowerShell:
+Compare-Object (Get-Content baseline_results.csv) (Get-Content tuned_results.csv)
+
+Investigate any result difference before reporting a performance improvement. Extract the three recorded Execution Time values from each plan file; exclude each warm-up.
+
+Verified course plan date: 2026-11-04

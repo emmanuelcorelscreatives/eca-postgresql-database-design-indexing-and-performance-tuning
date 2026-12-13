@@ -1,0 +1,90 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 11: Parameterized Access
+Resource: Parameterized order lookup practice
+Purpose: Run a self-contained PostgreSQL parameter-binding example and check representative inputs against known practice rows.
+
+In the VS Code terminal, using the Python environment that will run the file:
+
+python -m pip install "psycopg[binary]"
+python .\parameterized_orders.py
+
+On macOS or Linux, use python3 if that is the name of your Python command, and run the file with python3 parameterized_orders.py. Use your existing PostgreSQL connection settings. Psycopg can use libpq connection defaults such as PGHOST, PGPORT, PGDATABASE, and PGUSER. Save this complete content as parameterized_orders.py:
+
+import psycopg
+
+QUERY = (
+    "SELECT order_ref, customer_email, item_count "
+    "FROM lesson11_orders "
+    "WHERE customer_email = %s AND item_count >= %s "
+    "ORDER BY order_ref"
+)
+
+
+def find_orders(cur, email, minimum_items):
+    cur.execute(QUERY, (email, minimum_items))
+    return cur.fetchall()
+
+
+cases = [
+    (
+        "normal",
+        "ana@example.test",
+        1,
+        [("ORD-101", "ana@example.test", 2)],
+    ),
+    ("empty email", "", 0, []),
+    (
+        "apostrophe",
+        "o'brien+shop@example.test",
+        1,
+        [("ORD-102", "o'brien+shop@example.test", 1)],
+    ),
+    (
+        "literal percent and underscore",
+        "percent%_@example.test",
+        1,
+        [("ORD-103", "percent%_@example.test", 3)],
+    ),
+    ("SQL-looking input", "x' OR TRUE --", 0, []),
+    (
+        "zero boundary",
+        "ana@example.test",
+        0,
+        [
+            ("ORD-100", "ana@example.test", 0),
+            ("ORD-101", "ana@example.test", 2),
+        ],
+    ),
+    ("above available items", "ana@example.test", 3, []),
+]
+
+with psycopg.connect() as conn:
+    with conn.cursor() as cur:
+        cur.execute(
+            "CREATE TEMP TABLE lesson11_orders ("
+            "order_ref text PRIMARY KEY, "
+            "customer_email text NOT NULL, "
+            "item_count integer NOT NULL CHECK (item_count >= 0)"
+            ")"
+        )
+        cur.executemany(
+            "INSERT INTO lesson11_orders "
+            "(order_ref, customer_email, item_count) "
+            "VALUES (%s, %s, %s)",
+            [
+                ("ORD-100", "ana@example.test", 0),
+                ("ORD-101", "ana@example.test", 2),
+                ("ORD-102", "o'brien+shop@example.test", 1),
+                ("ORD-103", "percent%_@example.test", 3),
+            ],
+        )
+
+        for label, email, minimum_items, expected in cases:
+            actual = find_orders(cur, email, minimum_items)
+            assert actual == expected, (
+                f"{label}: expected {expected!r}; got {actual!r}"
+            )
+            print(f"{label}: {actual}")
+
+print("All parameter checks passed.")
+
+Verified course plan date: 2026-11-04

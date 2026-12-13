@@ -1,0 +1,26 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 43: Challenge and Review: Backup and Restoration
+Resource: Recovery review runbook entry
+Purpose: Keep the failure, correction, repeated checks, and any unresolved dependency independently reviewable.
+
+Archive path and identifier or checksum: ____
+Backup method and excluded components: ____
+Source snapshot identifier and time: ____
+Location and capture time of source_checks.txt: ____
+Isolated target cluster and database: ____
+PostgreSQL server and client versions; relevant target configuration record: ____
+Original restore command, start time, finish time, elapsed time, exit status, and log path: ____
+Archive-list path; expected objects checked: ____
+Initial reconciliation path and comparison result: ____
+Project reference-query outputs and integrity-check results: ____
+Dependency found missing and evidence showing it: ____
+Approved dependency definition and its owner: ____
+Corrective commands, reason, operator, and time: ____
+Affected restoration step repeated: ____
+Repeated role, privilege, application-read, reconciliation, reference-query, and integrity-check outputs: ____
+Resolved dependencies, with supporting test paths: ____
+Unresolved dependencies, responsible owner, required action, and recovery impact: ____
+Decision: accepted for the stated scope / not accepted; reviewer and time: ____
+
+Do not record a live-source comparison as backup-snapshot reconciliation unless the source was held at the same state. Do not mark application authentication verified on the strength of SET ROLE alone.
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,25 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 30: Guided Build: Database Operations
+Resource: Role and resource evidence record
+Purpose: Keep the permission checks and the connection diagnosis reproducible without assuming a particular outcome.
+
+Database and host: ______
+Administrative role used for setup: ______
+Application login role: ______
+Role attributes and configured connection limit, copied from pg_roles: ______
+Object owners and relevant grants, copied from inspections: ______
+Permitted SELECT result or error: ______
+Permitted UPDATE result or error: ______
+Permitted INSERT result or error: ______
+Write-test rollback confirmed: ______
+DELETE attempt and exact response: ______
+private_notes SELECT attempt and exact response: ______
+Schema CREATE attempt and exact response: ______
+Time and exact message of failed connection: ______
+Timestamped pg_stat_activity rows for the application role, including process IDs, states, and backend start times: ______
+Role connection limit and observed application client-backend count: ______
+Server max_connections setting and observed server client-backend count: ______
+Connection closed and result of retry with the same credentials: ______
+Diagnosis in one sentence, naming the boundary supported by these observations: ______
+Recommended application connection bound or pooling investigation, and the workload measurement still needed to size it: ______
+
+Verified course plan date: 2026-11-04

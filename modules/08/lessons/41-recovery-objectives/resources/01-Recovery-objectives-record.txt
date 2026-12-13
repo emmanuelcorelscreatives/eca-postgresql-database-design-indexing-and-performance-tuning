@@ -1,0 +1,55 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 41: Recovery Objectives
+Resource: Recovery objectives record
+Purpose: Record measured recovery intervals, proposed objectives, backup-point evidence, and assumptions without treating a practice run as a guarantee.
+
+PROJECT RECOVERY OBJECTIVES RECORD
+
+Tested database and environment: ____________________
+Backup identifier and location: ____________________
+Restore target and test date: ____________________
+Time zone used for every timestamp: ____________________
+
+OBSERVED RESTORE
+Restore started: ____________________
+Restore completed successfully: ____________________
+Integrity and reference-query checks completed: ____________________
+Observed restore-command duration = restore completed minus restore started: ____________________
+Observed restore-and-verification duration = checks completed minus restore started: ____________________
+Evidence for completion and checks: ____________________
+
+WIDER RECOVERY, IF OBSERVED
+Interruption or simulated recovery trigger: ____________________
+Application access ready and confirmed: ____________________
+Observed trigger-to-ready duration: ____________________
+If either endpoint was not observed, write 'not measured' rather than an estimate here.
+
+RECOVERY POINT
+Latest verified, usable backup identifier: ____________________
+Recorded snapshot or recoverable cutoff time: ____________________
+Evidence of successful backup completion: ____________________
+Evidence that this backup can be restored: ____________________
+Incident or simulated interruption time, if known: ____________________
+Observed point gap = interruption time minus recoverable cutoff time: ____________________
+Backup start schedule: ____________________
+Longest observed or required completion time: ____________________
+What recoverable cutoff remains if the next backup is incomplete or fails? ____________________
+How will a missed or failed backup be detected before the target is exceeded? ____________________
+
+PROPOSED LIMITS
+Maximum acceptable service interruption, agreed with: ____________________
+Proposed RTO: ____________________
+Timed steps included: ____________________
+Untimed or estimated steps, with estimates clearly identified: ____________________
+Maximum acceptable age of recovered data, agreed with: ____________________
+Proposed RPO: ____________________
+Backup schedule and completion evidence supporting it: ____________________
+Dependence on roles, configuration, credentials, storage, or application access: ____________________
+Condition that would invalidate either target: ____________________
+Action required if the tested workflow does not support an agreed limit: ____________________
+
+WORKED EXAMPLE — HYPOTHETICAL, NOT A COURSE MEASUREMENT
+Interruption: 2026-10-01 09:00 UTC. Restore start: 09:08. Restore finish: 09:32. Checks finish: 09:44. Application access ready: 09:55. Latest usable snapshot: 06:00.
+Restore-command duration: 24 minutes. Verification after restore: 12 minutes. Access work after checks: 11 minutes. Interruption to restore start: 8 minutes. Total interruption to usable service: 55 minutes. Recovery-point gap at interruption: 3 hours.
+Assumed business limits: 2-hour RTO and 8-hour RPO. Assumed protection schedule: a logical backup starts every 6 hours and completes successfully within 1 hour. The example incident is inside both limits. The proposed RPO still depends on successful, recoverable backups and detection of missed runs. The 55-minute example does not establish a measured project or production RTO.
+
+Verified course plan date: 2026-11-04

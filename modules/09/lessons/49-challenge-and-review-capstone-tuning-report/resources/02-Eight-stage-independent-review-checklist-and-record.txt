@@ -1,0 +1,22 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 49: Challenge and Review: Capstone Tuning Report
+Resource: Eight-stage independent-review checklist and record
+Purpose: Carry the submitted artifacts, observed outcomes, corrections, limitations, and recommended improvement through a complete final handover.
+
+Reviewer inputs: submission location ______; artifact inventory and file versions ______; PostgreSQL client/server versions ______; connection target and required privileges ______; source data snapshot ______; excluded roles, configuration, secrets, extensions, tablespaces, or external files and their owners ______.
+
+For every check, enter: command or procedure ______; expected condition ______; observed result and saved output location ______; pass/fail ______; correction and rerun evidence, if needed ______.
+
+1. Transactional design: run schema setup and integrity tests; identify evidence that documented invalid relationships and duplicate business identifiers are rejected.
+2. Application SQL: run the parameterized queries with representative and edge-case inputs; reconcile returned results to submitted references.
+3. Indexes and execution plans: reproduce each baseline and tuned query under recorded conditions; compare actual rows and result sets, plan operations, times, buffers, and index storage/write costs; record regressions as well as improvements.
+4. Concurrency and transactions: run the submitted competing-stock and conflict procedure; check inventory invariants and that a retry does not repeat partial effects.
+5. Database operations: check the application role’s required access and prohibited access; match the operational diagnosis to recorded evidence and rule out the stated misleading alternative.
+6. Schema evolution and loads: run established application queries after migration; reconcile accepted records and give every rejected row a reproducible review path.
+7. Backup and restoration: restore into an isolated target; compare source and target counts, integrity invariants, and reference query results; identify excluded dependencies and their resolution or escalation.
+8. Capstone submission: check that the environment record, schema, query suite, integrity tests, comparison, decisions, and verified restore evidence agree and are sufficient for another reviewer to repeat the work.
+
+Failure and correction record: attempted input/path ______; observed failure ______; reason supported by evidence ______; corrected command or dependency ______; rerun outcome ______. For the compact example, record the stale archive path after the folder move, then the root-based path; enter the actual terminal output rather than a presumed message.
+
+Final handover: retained deliverable location ______; reviewer input list ______; expected versus observed outcomes ______; outstanding failures or excluded dependencies ______; most important remaining limitation ______; one justified next improvement and owner ______.
+
+Verified course plan date: 2026-11-04

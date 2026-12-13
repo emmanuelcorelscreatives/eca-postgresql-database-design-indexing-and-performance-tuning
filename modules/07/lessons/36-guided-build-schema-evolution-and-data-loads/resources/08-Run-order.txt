@@ -1,0 +1,15 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 36: Guided Build: Schema Evolution and Data Loads
+Resource: Run order
+Purpose: Execute the lesson files without skipping the compatibility checks.
+
+Use an empty, isolated database named order_lab and place all listed files in the same working directory. Run each command separately; stop if one fails.
+psql -X -v ON_ERROR_STOP=1 -d order_lab -f setup.sql
+psql -X -v ON_ERROR_STOP=1 -d order_lab -f check_before.sql
+psql -X -v ON_ERROR_STOP=1 -d order_lab -f 01_expand.sql
+psql -X -v ON_ERROR_STOP=1 -d order_lab -f 02_transition.sql
+psql -X -v ON_ERROR_STOP=1 -d order_lab -f check_before.sql
+psql -X -v ON_ERROR_STOP=1 -d order_lab -f 03_import.sql
+psql -X -v ON_ERROR_STOP=1 -d order_lab -f 04_verify.sql
+These files are a run-once demonstration, not scripts to rerun against an already populated database.
+
+Verified course plan date: 2026-11-04

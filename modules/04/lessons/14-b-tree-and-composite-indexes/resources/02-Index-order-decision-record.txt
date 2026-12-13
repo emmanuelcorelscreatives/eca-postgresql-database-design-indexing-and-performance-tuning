@@ -1,0 +1,18 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 14: B-tree and Composite Indexes
+Resource: Index-order decision record
+Purpose: Record the filter-and-sort requirement and justify the proposed column order for the project query.
+
+Project query or query name: ____________________
+Table and existing relevant indexes: ____________________
+Equality filter: ____________________
+Range filter, including both bounds: ____________________
+Required ORDER BY, including directions and tie-breaker: ____________________
+LIMIT requirement, if any: ____________________
+Proposed index definition: ____________________
+Why the first key belongs first: ____________________
+Why the following keys and their directions match the query: ____________________
+One query this index is not primarily designed to serve: ____________________
+
+Design reference: PostgreSQL B-trees support equality and range comparisons. ([postgresql.org](https://www.postgresql.org/docs/18/indexes-types.html?utm_source=openai)) Leading equality keys, followed by a range condition on the first key without equality, can limit the scanned portion of a multicolumn B-tree. ([postgresql.org](https://www.postgresql.org/docs/current/indexes-multicolumn.html?utm_source=openai)) A suitable B-tree can provide ordered output, while PostgreSQL may instead choose a table scan and explicit sort. ([postgresql.org](https://www.postgresql.org/docs/current/indexes-ordering.html?utm_source=openai)) Matching ORDER BY with LIMIT can allow the first requested rows to be fetched directly from an ordered index scan. ([postgresql.org](https://www.postgresql.org/docs/current/indexes-ordering.html?utm_source=openai)) Temporary tables and their indexes are automatically removed at session end; psql's \d command displays a table's associated indexes. ([postgresql.org](https://www.postgresql.org/docs/16/sql-createtable.html?utm_source=openai))
+
+Verified course plan date: 2026-11-04

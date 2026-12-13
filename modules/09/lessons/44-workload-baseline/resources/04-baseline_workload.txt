@@ -1,0 +1,41 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 44: Workload Baseline
+Resource: baseline_workload.txt
+Purpose: Specifies an executable representative query mix without inventing project queries or test values.
+
+Database and schema revision used:
+Workload client location:
+Application entry point or command used:
+Number of clients:
+Sequential or concurrent:
+Ordered query sequence:
+Warm-up passes, chosen before running:
+Measured repetitions, chosen before running:
+Writes included? If yes, reset or isolation procedure:
+Other work allowed during the run:
+
+Query 1 — order lookup
+Existing SQL file or exact saved statement:
+Parameter names and types:
+Exact test identifier or value, safe to share:
+Why this input represents the intended case:
+Expected result check:
+Frequency in the mix:
+
+Query 2 — customer recent orders
+Existing SQL file or exact saved statement:
+Parameter names and types:
+Exact test identifier and time range, safe to share:
+Customer order count or distribution evidence:
+Expected result check:
+Frequency in the mix:
+
+Query 3 — order summary
+Existing SQL file or exact saved statement:
+Parameter names and types:
+Exact test values, safe to share:
+Expected result check:
+Frequency in the mix:
+
+Add entries for any other representative reads or writes. Keep the saved SQL and parameter values beside this file. Do not put passwords or private customer information in the shareable record.
+
+Verified course plan date: 2026-11-04

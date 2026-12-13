@@ -1,0 +1,8 @@
+line_no,order_no_raw,customer_no_raw,amount_raw,channel_raw
+1,ORD-102,C-01,12.50," PARTNER "
+2, ORD-103 ,C-02,5.00,web
+3,ORD-104,C-99,9.00,web
+4,ORD-105,C-01,oops,web
+5,ORD-100,C-01,15.00,web
+6,ORD-106,C-02,8.00,fax
+7,ORD-107,C-02,0,web

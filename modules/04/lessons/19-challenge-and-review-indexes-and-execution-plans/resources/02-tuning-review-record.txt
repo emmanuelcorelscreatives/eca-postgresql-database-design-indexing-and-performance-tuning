@@ -1,0 +1,23 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 19: Challenge and Review: Indexes and Execution Plans
+Resource: tuning-review-record.txt
+Purpose: A compact record for defending each of the two project-query recommendations under original and changed workload conditions.
+
+Copy this section once for each project query and each tested input condition.
+
+Query identifier and SQL file:
+Input values and how often this condition occurs in the documented workload:
+Data snapshot or reproducible dataset identifier:
+Row count and relevant value distribution:
+PostgreSQL version, database, relevant settings, and test environment:
+Candidate index and whether it is present in each run:
+Before plan file and all recorded execution times:
+After plan file and all recorded execution times:
+Middle before time; middle after time:
+Before and after scan operations, estimated versus actual rows, buffer reads and hits:
+Result check: rows or aggregate values, duplicate-sensitive comparison, required ordering:
+Comparability problem found, correction made, and any remaining cache or measurement limitation:
+Conclusion for this input condition, including any regression or unchanged result:
+Recommendation for the documented workload, with the evidence that supports its scope:
+
+
+Verified course plan date: 2026-11-04

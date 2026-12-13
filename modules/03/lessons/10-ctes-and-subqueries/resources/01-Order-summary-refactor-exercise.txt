@@ -1,0 +1,91 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 10: CTEs and Subqueries
+Resource: Order-summary refactor exercise
+Purpose: Run the complete scratch example and compare the reference and rewritten results in one PostgreSQL session.
+
+Run all statements in the same PostgreSQL session. The fixture implies two reference rows: customer_id 7, order_count 2, gross_total 42.00; and customer_id 9, order_count 1, gross_total 20.00. Inspect the actual query results rather than assuming they match.
+
+CREATE TEMP TABLE demo_orders (
+    order_id bigint,
+    customer_id bigint,
+    status text
+);
+
+CREATE TEMP TABLE demo_order_items (
+    order_id bigint,
+    quantity integer,
+    unit_price numeric(10,2)
+);
+
+INSERT INTO demo_orders (order_id, customer_id, status) VALUES
+    (101, 7, 'paid'),
+    (102, 7, 'paid'),
+    (103, 9, 'paid'),
+    (104, 7, 'pending'),
+    (105, 11, 'paid');
+
+INSERT INTO demo_order_items (order_id, quantity, unit_price) VALUES
+    (101, 2, 12.50),
+    (101, 1, 5.00),
+    (102, 3, 4.00),
+    (103, 1, 20.00),
+    (104, 1, 99.00);
+
+CREATE TEMP VIEW reference_summary AS
+SELECT order_totals.customer_id,
+       COUNT(*) AS order_count,
+       SUM(order_totals.order_total) AS gross_total
+FROM (
+    SELECT o.order_id, o.customer_id,
+           SUM(i.quantity * i.unit_price) AS order_total
+    FROM demo_orders AS o
+    JOIN demo_order_items AS i ON i.order_id = o.order_id
+    WHERE o.status = 'paid'
+    GROUP BY o.order_id, o.customer_id
+) AS order_totals
+GROUP BY order_totals.customer_id;
+
+SELECT customer_id, order_count, gross_total
+FROM reference_summary
+ORDER BY customer_id;
+
+CREATE TEMP VIEW rewritten_summary AS
+WITH eligible_orders AS (
+    SELECT order_id, customer_id
+    FROM demo_orders
+    WHERE status = 'paid'
+),
+order_totals AS (
+    SELECT e.order_id, e.customer_id,
+           SUM(i.quantity * i.unit_price) AS order_total
+    FROM eligible_orders AS e
+    JOIN demo_order_items AS i ON i.order_id = e.order_id
+    GROUP BY e.order_id, e.customer_id
+)
+SELECT customer_id,
+       COUNT(*) AS order_count,
+       SUM(order_total) AS gross_total
+FROM order_totals
+GROUP BY customer_id;
+
+SELECT customer_id, order_count, gross_total
+FROM rewritten_summary
+ORDER BY customer_id;
+
+SELECT 'reference_only' AS side, d.*
+FROM (
+    SELECT customer_id, order_count, gross_total FROM reference_summary
+    EXCEPT ALL
+    SELECT customer_id, order_count, gross_total FROM rewritten_summary
+) AS d
+UNION ALL
+SELECT 'rewrite_only' AS side, d.*
+FROM (
+    SELECT customer_id, order_count, gross_total FROM rewritten_summary
+    EXCEPT ALL
+    SELECT customer_id, order_count, gross_total FROM reference_summary
+) AS d
+ORDER BY side, customer_id;
+
+A difference row identifies an extra result occurrence on the named side. No difference rows means the two results match for this fixture. For your project query, retain its original business rules, output columns, and data while running the same two-direction comparison.
+
+Verified course plan date: 2026-11-04

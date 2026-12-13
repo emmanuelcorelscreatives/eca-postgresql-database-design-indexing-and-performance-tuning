@@ -1,0 +1,11 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 35: Partitioning Decisions
+Resource: PostgreSQL reference notes
+Purpose: Support the technical checks used in the decision worksheet.
+
+Partition pruning uses partition bounds and can occur at planning or execution time; a date-compatible predicate creates the opportunity to exclude partitions. ([postgresql.org](https://www.postgresql.org/docs/current/ddl-partitioning.html?utm_source=openai))
+A primary or unique constraint on a partitioned table must include its partition key columns. ([postgresql.org](https://www.postgresql.org/docs/18/sql-createtable.html?utm_source=openai))
+A foreign key must reference an eligible primary or unique key, or an eligible non-partial unique index. ([postgresql.org](https://www.postgresql.org/docs/current/ddl-constraints.html?utm_source=openai))
+EXPLAIN with ANALYZE executes the query and reports actual plan statistics; BUFFERS adds buffer-use information. ([postgresql.org](https://www.postgresql.org/docs/current/sql-explain.html?utm_source=openai))
+The partitioned parent has no row storage of its own, while pg_total_relation_size includes a specified table’s indexes and associated data; sum the child sizes for this comparison. ([postgresql.org](https://www.postgresql.org/docs/current/ddl-partitioning.html?utm_source=openai))
+
+Verified course plan date: 2026-11-04

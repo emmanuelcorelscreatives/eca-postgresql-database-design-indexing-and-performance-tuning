@@ -1,0 +1,17 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 35: Partitioning Decisions
+Resource: partition-decision.txt
+Purpose: Record a table-specific adopt-or-reject recommendation using project evidence, without inventing measurements.
+
+Proposed design: Range-partition orders by order date; specify the period and bounds.
+Documented problem: Name the slow established query or approved retention operation. If neither exists, record that fact.
+Project scale: Orders row count: [measured]. Orders and index bytes: [measured]. Growth per period: [measured or not established].
+Access patterns: Date-range query and share of workload: [record]. Identifier-only lookup and share of workload: [record]. Other important reads and writes: [record].
+Comparison conditions: Database and PostgreSQL version: [record]. Data and indexes compared: [record]. Repetitions and timing conditions: [record].
+Result checks: Date-range result agrees: [yes/no]. Identifier lookup agrees: [yes/no].
+Plan evidence: Partitions visited by date-range query: [record]. Partitions visited by identifier-only lookup: [record]. Planning time, execution time, and buffers for both designs: [record actual runs].
+Integrity impact: Current primary and unique keys: [record]. Referencing tables and columns: [record]. Can the candidate retain those constraints unchanged? [answer].
+Retention and operations: Approved removal period: [record or none]. Related-data and recovery requirements: [record]. Partition-creation and monitoring owner: [record or unassigned].
+Recommendation for the demonstrated candidate: Reject as stated. Its composite primary key does not preserve the existing order-lines foreign key on order_id alone. A pruned range query is not sufficient reason to change that contract; no quarter-at-a-time removal requirement is established in the example.
+Recommendation for the actual project: [adopt or reject the specifically proposed design]. Supporting measurements and integrity reasoning: [fill in from the project]. Revisit if: [name a measurable workload, growth, or retention change].
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,15 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 48: Guided Build: Capstone Tuning Report
+Resource: final-package-checklist
+Purpose: Practical final assembly check without presenting a path check as proof of technical correctness.
+
+1. The README identifies the tested environment record and links to every required section.
+2. The submitted schema and query suite are the versions named by the test and measurement records.
+3. Integrity outcomes distinguish expected database rejections from unresolved or unexpected results.
+4. Every reported tuning value traces to saved measurement evidence; baseline and tuned conditions and result checks are identified.
+5. Decision-record tradeoffs and the stated limitation agree with the tuning and project evidence.
+6. The recovery runbook identifies scope and excluded dependencies; the separate restore-check record documents the isolated test actually performed.
+7. The operations handover identifies access boundaries, maintenance, monitoring, ownership, and open issues without adding untested settings.
+8. Every manifest path exists, local document links resolve, and the package has been manually inspected for confidential values and private data.
+9. The demonstration order leads from the schema and query suite through tests, tuning evidence, decisions, restore evidence, and handover.
+
+Verified course plan date: 2026-11-04

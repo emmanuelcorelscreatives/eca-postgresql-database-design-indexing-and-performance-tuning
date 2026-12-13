@@ -1,0 +1,7 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 36: Guided Build: Schema Evolution and Data Loads
+Resource: PostgreSQL feature references
+Purpose: Identify the official documentation behind the migration and import commands.
+
+PostgreSQL 17 documents that setting a column default affects subsequent writes rather than filling existing rows. ([postgresql.org](https://www.postgresql.org/docs/17/sql-altertable.html?utm_source=openai)) It documents adding and later validating a NOT VALID check constraint. ([postgresql.org](https://www.postgresql.org/docs/17/sql-altertable.html?utm_source=openai)) It describes transaction blocks as a way to keep related changes together. ([postgresql.org](https://www.postgresql.org/docs/17/sql-begin.html?utm_source=openai)) Its COPY documentation distinguishes psql’s client-side \copy from server-side file access and describes input-format failures. ([postgresql.org](https://www.postgresql.org/docs/17/sql-copy.html?utm_source=openai)) Its INSERT documentation describes how primary-key conflicts are handled by default and why an explicit conflict action would change that behavior. ([postgresql.org](https://www.postgresql.org/docs/17/sql-insert.html?utm_source=openai))
+
+Verified course plan date: 2026-11-04

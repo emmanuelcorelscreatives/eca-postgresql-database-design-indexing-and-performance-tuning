@@ -1,0 +1,34 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 39: Physical Recovery Concepts
+Resource: Model Physical Recovery Commands and Settings
+Purpose: Supplies a compact Linux-based example that matches the lesson scenario and can be adapted to an authorized PostgreSQL recovery environment.
+
+# Model source scenario
+# Base backup start: 2026-10-14 02:00:00+00
+# Base backup end:   2026-10-14 02:04:00+00
+# Recovery target:   2026-10-14 14:37:24+00
+
+# Representative full physical base-backup command
+pg_basebackup -h pg-primary -U backup_operator -D /srv/backups/base/2026-10-14T0200Z -F plain -X stream -P
+
+# Planned recovery settings for postgresql.conf or an included configuration file
+restore_command = 'cp /srv/wal-archive/%f %p'
+recovery_target_time = '2026-10-14 14:37:24+00'
+recovery_target_timeline = 'latest'
+recovery_target_action = 'pause'
+
+# Targeted archive recovery requires this signal file in the restored data directory
+touch "$PGDATA/recovery.signal"
+
+# Required recovery-plan artifacts
+# /srv/backups/base/2026-10-14T0200Z
+# /srv/backups/base/2026-10-14T0200Z/backup_manifest
+# /srv/wal-archive
+# /srv/config-snapshots/2026-10-14
+# /srv/recovery-plans/order-processing/physical-recovery-plan.txt
+
+# Preserve the complete required WAL sequence and timeline history files.
+# Record all tablespaces, paths, ownership, permissions, configuration locations,
+# extensions, shared libraries, archive credentials, and encryption-key dependencies.
+# Adapt the retrieval command and paths for the actual operating system and storage service.
+
+Verified course plan date: 2026-11-04

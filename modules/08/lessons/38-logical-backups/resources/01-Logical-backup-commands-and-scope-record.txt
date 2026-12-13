@@ -1,0 +1,38 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 38: Logical Backups
+Resource: Logical backup commands and scope record
+Purpose: Repeat the single-database backup and document its boundary without inventing observed results.
+
+Run from a Linux shell connected to the project PostgreSQL instance:
+
+psql -X -d order_processing -c 'SELECT current_database(), current_user;'
+psql -X -d order_processing -c '\dn'
+psql -X -d order_processing -c 'SELECT extname, extversion FROM pg_extension ORDER BY extname;'
+umask 077
+mkdir -p backups
+pg_dump --format=custom --dbname=order_processing --file=backups/order_processing.dump
+echo $?
+
+Continue only if pg_dump returned status 0:
+
+pg_restore --list backups/order_processing.dump > backups/order_processing.contents.txt
+less backups/order_processing.contents.txt
+psql -X -d order_processing -c "SELECT rolname FROM pg_roles WHERE rolname !~ '^pg_' ORDER BY rolname;"
+psql -X -d order_processing -c 'SHOW max_connections;'
+date -u '+%Y-%m-%dT%H:%M:%SZ'
+nano backups/scope.txt
+
+Complete backups/scope.txt using observed values:
+Database: order_processing
+Archive: backups/order_processing.dump
+Captured UTC: [paste the actual date output]
+Included: all non-system schemas; definitions and data
+Required project objects located in archive inventory: [enter observed names]
+Excluded: cluster role definitions and passwords; tablespace definitions; server configuration; installed extension software; external services
+Required owner and grant roles: [enter names identified from the archive and source]
+Required extensions: [enter observed names and versions]
+Other destination dependencies: [enter observed requirements]
+Archive inventory: backups/order_processing.contents.txt
+
+Protect the archive, inventory, and scope note as sensitive project artifacts. An archive listing checks what objects are recorded; it does not establish that an isolated restore succeeds.
+
+Verified course plan date: 2026-11-04

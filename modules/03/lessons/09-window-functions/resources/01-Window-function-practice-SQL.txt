@@ -1,0 +1,54 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 9: Window Functions
+Resource: Window-function practice SQL
+Purpose: Run the complete six-order demonstration in one psql session.
+
+CREATE TEMP TABLE lesson_orders (
+  order_id integer PRIMARY KEY,
+  customer_id integer NOT NULL,
+  placed_at timestamp NOT NULL,
+  order_total numeric(10,2) NOT NULL
+);
+
+INSERT INTO lesson_orders (order_id, customer_id, placed_at, order_total) VALUES
+  (1001, 101, '2026-10-01 09:00', 40.00),
+  (1002, 101, '2026-10-02 09:00', 70.00),
+  (1003, 101, '2026-10-02 09:00', 70.00),
+  (1004, 101, '2026-10-04 09:00', 20.00),
+  (2001, 202, '2026-10-01 12:00', 60.00),
+  (2002, 202, '2026-10-03 12:00', 30.00);
+
+SELECT customer_id, order_id, order_total,
+       rank() OVER (
+         PARTITION BY customer_id ORDER BY order_total DESC
+       ) AS sales_rank,
+       dense_rank() OVER (
+         PARTITION BY customer_id ORDER BY order_total DESC
+       ) AS dense_sales_rank,
+       row_number() OVER (
+         PARTITION BY customer_id ORDER BY order_total DESC, order_id
+       ) AS order_position
+FROM lesson_orders
+ORDER BY customer_id, order_total DESC, order_id;
+
+SELECT customer_id, order_id, order_total,
+       sum(order_total) OVER (
+         PARTITION BY customer_id ORDER BY placed_at, order_id
+         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+       ) AS running_total,
+       lag(order_total) OVER (
+         PARTITION BY customer_id ORDER BY placed_at, order_id
+       ) AS previous_total,
+       order_total - lag(order_total) OVER (
+         PARTITION BY customer_id ORDER BY placed_at, order_id
+       ) AS change_from_previous
+FROM lesson_orders
+ORDER BY customer_id, placed_at, order_id;
+
+SELECT customer_id, order_id, order_total,
+       sum(order_total) OVER (
+         PARTITION BY customer_id ORDER BY placed_at
+       ) AS total_through_time_group
+FROM lesson_orders
+ORDER BY customer_id, placed_at, order_id;
+
+Verified course plan date: 2026-11-04

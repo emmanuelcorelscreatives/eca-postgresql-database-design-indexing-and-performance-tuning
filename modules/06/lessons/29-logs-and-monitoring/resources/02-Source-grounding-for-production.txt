@@ -1,0 +1,7 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 29: Logs and Monitoring
+Resource: Source grounding for production
+Purpose: Backstage technical verification; not narration or an on-screen lesson asset.
+
+PostgreSQL 18 documents the activity view’s session visibility rules and the effect of transaction-scoped statistics snapshots. ([postgresql.org](https://www.postgresql.org/docs/current/monitoring-stats.htm)) The activity columns distinguish a currently active query from the last query shown for an idle session. ([postgresql.org](https://www.postgresql.org/docs/current/monitoring-stats.htm)) PostgreSQL identifies PgSleep as a Timeout wait event caused by a sleep-function call. ([postgresql.org](https://www.postgresql.org/docs/current/monitoring-stats.htm)) The duration threshold logs qualifying completed statements and requires appropriate setting privileges. ([postgresql.org](https://www.postgresql.org/docs/18/runtime-config-logging.html)) The collector-file function returns a path only for an applicable collector-managed log file. ([postgresql.org](https://www.postgresql.org/docs/18/functions-info.html))
+
+Verified course plan date: 2026-11-04

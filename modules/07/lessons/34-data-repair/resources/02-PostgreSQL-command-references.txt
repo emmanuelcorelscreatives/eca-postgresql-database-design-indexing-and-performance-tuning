@@ -1,0 +1,7 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 34: Data Repair
+Resource: PostgreSQL command references
+Purpose: References for the SQL operations used in the scratch exercise.
+
+PostgreSQL documents temporary tables and table constraints. ([postgresql.org](https://www.postgresql.org/docs/18/sql-createtable.html?utm_source=openai)) Its string-function reference defines rtrim and quote_literal. ([postgresql.org](https://www.postgresql.org/docs/18/functions-string.html?utm_source=openai)) A left lateral join can retain a source row when its correlated subquery returns no row. ([postgresql.org](https://www.postgresql.org/docs/current/queries-table-expressions.html?utm_source=openai)) INSERT RETURNING exposes values from an inserted decision to the surrounding statement. ([postgresql.org](https://www.postgresql.org/docs/current/dml-returning.html?utm_source=openai)) The aggregate FILTER clause supports the separate outcome counts, and BEGIN groups the related changes into a transaction. ([postgresql.org](https://www.postgresql.org/about/featurematrix/detail/filter-clause-for-aggregate-functions/?utm_source=openai))
+
+Verified course plan date: 2026-11-04

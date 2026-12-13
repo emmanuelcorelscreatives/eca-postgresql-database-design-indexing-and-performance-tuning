@@ -1,0 +1,28 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 44: Workload Baseline
+Resource: baseline_context.txt
+Purpose: Records the tested environment and identifies the files that make the baseline repeatable.
+
+Capture date, time, and time zone:
+Database name and server connection location:
+Connection method and psql \conninfo record:
+Server version from baseline_capture.txt:
+Client version from psql --version:
+Project schema revision or migration state:
+Working database or isolated restored copy:
+Database host operating system and version:
+Database processor and memory allocation, or managed-service tier:
+Database storage type or service tier:
+Client machine and operating system, if different:
+Client-to-server connection path:
+Other work observed during capture:
+Instance newly started or already active:
+Known limits of environment information:
+Database and table-scale output: baseline_capture.txt
+Adapted distribution SQL and its output:
+Workload definition: baseline_workload.txt
+Capture command used:
+Capture errors and resolution, if any:
+Counts explicitly marked estimated or exact:
+Notes about changed conditions during capture:
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,7 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 27: Connections
+Resource: Connection capacity worksheet
+Purpose: Record the evidence and calculate a pool ceiling for a fixed number of application instances.
+
+Connection settings: max_connections = ____; reserved_connections = ____; superuser_reserved_connections = ____. Ordinary-client capacity = max_connections − reserved_connections − superuser_reserved_connections = ____. Record the time and counts from pg_stat_activity: application instance A ____; application instance B ____; other ordinary clients ____; active ____; idle ____; idle in transaction ____. Record the attempted connection and its actual response: ____. State what the demand sample represents and its peak per instance: ____. Proposed number of instances ____ × pool max per instance ____ = application connection ceiling ____. Other ordinary connections budget ____. Ordinary headroom = ordinary-client capacity − application ceiling − other budget = ____. Proposed connection wait timeout ____; application response-time budget used to assess it ____. Recheck the calculation if the instance count, other-client budget, or observed demand changes.
+
+Verified course plan date: 2026-11-04

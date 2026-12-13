@@ -1,0 +1,39 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 13: Challenge and Review: SQL for Maintainable Applications
+Resource: challenge13-review.txt
+Purpose: Record expected and observed results, corrections, and control reruns without treating an unperformed run as evidence.
+
+Run command: psql -X -v ON_ERROR_STOP=1 -d projectdb -f challenge13.sql
+
+Order summary challenge
+Input: Order 101; two item rows and two payment rows.
+Expected: order_total 30.00; paid_total 30.00.
+Observed before repair: ____________________
+Reason for any difference: ____________________
+Correction made: ____________________
+Observed after repair: ____________________
+Control: order 102 must be present with 0.00 and 0.00.
+Observed control result: ____________________
+Other expected order rows present and matching: ____________________
+
+Recent-orders challenge
+Input: customer 1; start 2026-02-01 00:00:00+00 inclusive;
+end 2026-02-03 00:00:00+00 exclusive.
+Expected order IDs in sequence: 104, 102, 101.
+Observed before repair: ____________________
+Reason for any difference or unstable ordering: ____________________
+Correction made: ____________________
+Observed after repair: ____________________
+Control: customer 2 expects order 103; observed: ____________________
+Control: customer 3 expects no rows; observed: ____________________
+
+Amount-query controls after both repairs
+Customer 1: five order rows; expected order-total sum 49.00;
+observed rows and sum: ____________________
+Customer 2: order 103; expected order_total 7.00;
+observed: ____________________
+Customer 3: no order rows; observed: ____________________
+Additional established project-suite inputs and observed reruns: ____________________
+Unresolved difference and follow-up, if any: ____________________
+
+
+Verified course plan date: 2026-11-04

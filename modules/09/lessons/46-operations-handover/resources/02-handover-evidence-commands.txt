@@ -1,0 +1,18 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 46: Operations Handover
+Resource: handover-evidence-commands
+Purpose: Read-only commands for collecting environment, maintenance, and connection evidence while completing the runbook.
+
+Replace the example database name before connecting; run against the intended project environment. Capture the execution time and retain genuine output with the handover evidence.
+
+export ORDER_DB='your_database_name'
+psql -X -d "$ORDER_DB"
+
+Within psql:
+\conninfo
+SELECT current_timestamp, current_database(), current_setting('server_version'), current_setting('max_connections'), current_setting('autovacuum');
+SELECT schemaname, relname, n_dead_tup, last_autovacuum, last_autoanalyze FROM pg_stat_user_tables ORDER BY n_dead_tup DESC LIMIT 10;
+SELECT current_timestamp, state, count(*) FROM pg_stat_activity WHERE datname = current_database() GROUP BY state ORDER BY state;
+
+The table dead-row values are estimates. The session grouping is a snapshot, not a history of connection failures. Record tested application privileges and restore checks from their existing project evidence rather than inferring them from these queries.
+
+Verified course plan date: 2026-11-04

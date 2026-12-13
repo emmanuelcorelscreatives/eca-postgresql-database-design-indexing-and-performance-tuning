@@ -1,0 +1,31 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 41: Recovery Objectives
+Resource: Example interval calculations
+Purpose: Run the hypothetical arithmetic in an existing PostgreSQL psql session, then substitute timestamps actually recorded in the student's restore evidence.
+
+The timestamps below are illustrative inputs, not measured course results. Run in psql:
+
+WITH events AS (
+  SELECT
+    timestamptz '2026-10-01 09:00+00' AS interrupted_at,
+    timestamptz '2026-10-01 09:08+00' AS started_at,
+    timestamptz '2026-10-01 09:32+00' AS restored_at,
+    timestamptz '2026-10-01 09:44+00' AS checked_at,
+    timestamptz '2026-10-01 09:55+00' AS ready_at,
+    timestamptz '2026-10-01 06:00+00' AS cutoff_at
+)
+SELECT ready_at - interrupted_at AS elapsed,
+       restored_at - started_at AS restore_only,
+       checked_at - restored_at AS checks_only,
+       ready_at - checked_at AS access_only,
+       interrupted_at - cutoff_at AS point_gap
+FROM events;
+
+Expected intervals for these illustrative inputs: elapsed 00:55:00; restore_only 00:24:00; checks_only 00:12:00; access_only 00:11:00; point_gap 03:00:00.
+
+SELECT interval '55 minutes' <= interval '2 hours' AS within_time_target,
+       interval '3 hours' <= interval '8 hours' AS within_loss_target,
+       interval '3 hours' <= interval '1 hour' AS within_stricter_loss_target;
+
+For this example, the three comparisons are true, true, and false. Replace illustrative timestamps with recorded values. If interruption, application-ready time, or a verified recoverable cutoff was not recorded, leave the corresponding duration unreported rather than inserting an assumed timestamp.
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,65 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 31: Challenge and Review: Database Operations
+Resource: Isolated operations-review commands
+Purpose: Reproduce the permission defect, correction, and live blocking diagnosis in a disposable database.
+
+Run setup as a role permitted to create objects and roles in an isolated database. Do not run the deliberately excessive grant against the project application role.
+
+CREATE SCHEMA ops_review;
+CREATE TABLE ops_review.orders (order_id integer PRIMARY KEY, status text NOT NULL);
+CREATE TABLE ops_review.audit_events (event_id integer PRIMARY KEY, note text NOT NULL);
+INSERT INTO ops_review.orders VALUES (101, 'new');
+INSERT INTO ops_review.audit_events VALUES (1, 'internal');
+CREATE ROLE ops_review_app NOLOGIN;
+GRANT USAGE ON SCHEMA ops_review TO ops_review_app;
+GRANT SELECT ON ops_review.orders TO ops_review_app;
+GRANT UPDATE (status) ON ops_review.orders TO ops_review_app;
+-- Deliberate defect, for this disposable example only:
+GRANT SELECT ON ops_review.audit_events TO ops_review_app;
+
+Permission checks in the setup session:
+SET ROLE ops_review_app;
+SELECT session_user, current_user;
+SELECT order_id, status FROM ops_review.orders WHERE order_id = 101;
+BEGIN;
+UPDATE ops_review.orders SET status = 'reviewed' WHERE order_id = 101 RETURNING order_id, status;
+ROLLBACK;
+-- Run expected failures as separate statements, outside a transaction:
+DELETE FROM ops_review.orders WHERE order_id = 101;
+SELECT order_id, status FROM ops_review.orders WHERE order_id = 101;
+-- This read unexpectedly succeeds before the correction:
+SELECT event_id, note FROM ops_review.audit_events;
+RESET ROLE;
+\dp ops_review.orders
+\dp ops_review.audit_events
+SELECT rolname, rolsuper, rolcreatedb, rolcreaterole, rolcanlogin FROM pg_roles WHERE rolname = 'ops_review_app';
+SELECT has_schema_privilege('ops_review_app', 'ops_review', 'USAGE') AS schema_usage, has_table_privilege('ops_review_app', 'ops_review.orders', 'SELECT') AS orders_read, has_column_privilege('ops_review_app', 'ops_review.orders', 'status', 'UPDATE') AS status_update, has_table_privilege('ops_review_app', 'ops_review.orders', 'DELETE') AS orders_delete, has_table_privilege('ops_review_app', 'ops_review.audit_events', 'SELECT') AS audit_read;
+REVOKE SELECT ON ops_review.audit_events FROM ops_review_app;
+-- Repeat the privilege query above, then retest as the restricted role:
+SET ROLE ops_review_app;
+SELECT event_id, note FROM ops_review.audit_events;
+SELECT order_id, status FROM ops_review.orders WHERE order_id = 101;
+BEGIN;
+UPDATE ops_review.orders SET status = 'reviewed' WHERE order_id = 101 RETURNING order_id, status;
+ROLLBACK;
+RESET ROLE;
+
+Blocking check, with three separate psql sessions in the same isolated database. Keep A open until C has captured the wait.
+
+Session A, setup role:
+SET application_name = 'ops_review_holder';
+BEGIN;
+UPDATE ops_review.orders SET status = 'held' WHERE order_id = 101;
+
+Session B, connected as the setup role and then restricted:
+SET application_name = 'ops_review_waiter';
+SET ROLE ops_review_app;
+BEGIN;
+UPDATE ops_review.orders SET status = 'processing' WHERE order_id = 101;
+
+Session C, inspection role with access to the relevant activity details:
+SELECT w.pid AS waiting_pid, w.application_name AS waiting_session, w.wait_event_type, w.wait_event, b.blocker_pid, h.application_name AS blocking_session, h.state AS blocking_state FROM pg_stat_activity AS w CROSS JOIN LATERAL unnest(pg_blocking_pids(w.pid)) AS b(blocker_pid) JOIN pg_stat_activity AS h ON h.pid = b.blocker_pid WHERE w.datname = current_database() AND w.application_name = 'ops_review_waiter';
+SELECT count(*) FILTER (WHERE backend_type = 'client backend') AS client_backends, current_setting('max_connections') AS max_connections FROM pg_stat_activity;
+
+Finish: ROLLBACK in A. After B's pending update returns, ROLLBACK in B. Repeat C's blocker query and retain both observations. Do not run the deliberately failing permission statements in a script configured to stop on the first error.
+
+Verified course plan date: 2026-11-04

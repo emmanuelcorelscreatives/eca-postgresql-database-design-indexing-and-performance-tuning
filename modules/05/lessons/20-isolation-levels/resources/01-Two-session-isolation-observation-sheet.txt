@@ -1,0 +1,57 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 20: Isolation Levels
+Resource: Two-session isolation observation sheet
+Purpose: Keep an executable statement order and space to record observed results from both isolation-level runs.
+
+Use two psql connections to the same disposable practice database. The commands below use the postgres database and postgres role; substitute your own practice database and role in both connection commands if needed. Run one numbered step at a time. Do not paste an entire run into one terminal.
+
+Connect in each terminal:
+psql -X -U postgres -d postgres
+
+Setup, session A only; finish before opening either test transaction:
+CREATE SCHEMA isolation_lab;
+CREATE TABLE isolation_lab.observation (id integer PRIMARY KEY, quantity integer NOT NULL);
+INSERT INTO isolation_lab.observation (id, quantity) VALUES (1, 10);
+SELECT quantity FROM isolation_lab.observation WHERE id = 1;
+Record actual starting quantity: ______
+
+Run 1 — READ COMMITTED:
+1. A: BEGIN ISOLATION LEVEL READ COMMITTED;
+2. A: SELECT quantity FROM isolation_lab.observation WHERE id = 1;
+   Observed quantity: ______
+3. B: BEGIN;
+4. B: UPDATE isolation_lab.observation SET quantity = 11 WHERE id = 1;
+5. A: SELECT quantity FROM isolation_lab.observation WHERE id = 1;
+   Observed quantity while B is uncommitted: ______
+6. B: COMMIT;
+   Did COMMIT complete before step 7? ______
+7. A: SELECT quantity FROM isolation_lab.observation WHERE id = 1;
+   Observed quantity after B commits, while A remains open: ______
+8. A: COMMIT;
+
+Reset, session A, after step 8:
+UPDATE isolation_lab.observation SET quantity = 10 WHERE id = 1;
+SELECT quantity FROM isolation_lab.observation WHERE id = 1;
+Record actual reset quantity: ______
+
+Run 2 — REPEATABLE READ:
+1. A: BEGIN ISOLATION LEVEL REPEATABLE READ;
+2. A: SELECT quantity FROM isolation_lab.observation WHERE id = 1;
+   Observed quantity; this first read precedes B's update: ______
+3. B: BEGIN;
+4. B: UPDATE isolation_lab.observation SET quantity = 11 WHERE id = 1;
+5. A: SELECT quantity FROM isolation_lab.observation WHERE id = 1;
+   Observed quantity while B is uncommitted: ______
+6. B: COMMIT;
+   Did COMMIT complete before step 7? ______
+7. A: SELECT quantity FROM isolation_lab.observation WHERE id = 1;
+   Observed quantity after B commits, while A remains open: ______
+8. A: COMMIT;
+9. A: SELECT quantity FROM isolation_lab.observation WHERE id = 1;
+   Observed quantity after A ends its transaction: ______
+
+Compare: In run 1, did A's in-transaction value change after B committed? ______ In run 2, did it change while A remained in its transaction? ______ If an answer differs from expectation, note the exact step order and terminal output before interpreting it.
+
+Optional cleanup in this disposable database, after both sessions finish their transactions:
+DROP SCHEMA isolation_lab CASCADE;
+
+Verified course plan date: 2026-11-04

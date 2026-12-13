@@ -1,0 +1,14 @@
+version|1
+version|2
+version|3
+decision|1|accepted|(null)
+decision|2|accepted|(null)
+decision|3|rejected|unknown customer
+decision|4|rejected|invalid amount format
+decision|5|rejected|existing order number
+decision|6|rejected|unsupported channel
+decision|7|rejected|nonpositive amount
+total|C-01|2|52.50
+total|C-02|2|25.00
+raw|1|ORD-102| PARTNER |
+raw|2| ORD-103 |web|

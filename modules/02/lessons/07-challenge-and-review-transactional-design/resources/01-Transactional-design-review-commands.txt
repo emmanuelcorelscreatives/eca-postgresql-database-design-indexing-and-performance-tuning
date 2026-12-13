@@ -1,0 +1,83 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 7: Challenge and Review: Transactional Design
+Resource: Transactional design review commands
+Purpose: Create the isolated practice candidate, test its gaps, apply the demonstrated correction, and repeat the tests. Run statements in sequence in psql; inspect each response before continuing. Adapt table names and required columns when reviewing your own Stage 1 schema.
+
+-- Use a disposable database, such as order_review. Do not run this setup over your Stage 1 schema.
+CREATE SCHEMA review_demo;
+CREATE TABLE review_demo.customers (customer_id bigint PRIMARY KEY);
+CREATE TABLE review_demo.orders (
+    order_id bigint PRIMARY KEY,
+    customer_id bigint NOT NULL,
+    order_number text NOT NULL
+);
+INSERT INTO review_demo.customers (customer_id) VALUES (101);
+INSERT INTO review_demo.orders (order_id, customer_id, order_number)
+VALUES (501, 101, 'ORD-1001');
+
+-- Confirm the test values and inspect the candidate.
+\d review_demo.customers
+\d review_demo.orders
+SELECT customer_id FROM review_demo.customers WHERE customer_id IN (101, 999);
+SELECT order_id, order_number FROM review_demo.orders WHERE order_number = 'ORD-1001';
+
+-- Initial negative test: missing customer. Execute the rollback whether the insert succeeds or fails.
+BEGIN;
+INSERT INTO review_demo.orders (order_id, customer_id, order_number)
+VALUES (502, 999, 'ORD-1002');
+ROLLBACK;
+
+-- Initial negative test: repeated business identifier.
+BEGIN;
+INSERT INTO review_demo.orders (order_id, customer_id, order_number)
+VALUES (503, 101, 'ORD-1001');
+ROLLBACK;
+
+-- Diagnose the candidate and check existing rows before correction.
+SELECT conname, contype, convalidated
+FROM pg_constraint
+WHERE conrelid = 'review_demo.orders'::regclass
+ORDER BY conname;
+SELECT o.order_id
+FROM review_demo.orders AS o
+LEFT JOIN review_demo.customers AS c ON c.customer_id = o.customer_id
+WHERE c.customer_id IS NULL;
+SELECT order_number, count(*)
+FROM review_demo.orders
+GROUP BY order_number
+HAVING count(*) > 1;
+
+-- Save these two ALTER TABLE statements as the new practice schema revision.
+-- If checking your own schema, add only rules it lacks, after addressing existing violations.
+ALTER TABLE review_demo.orders
+ADD CONSTRAINT orders_customer_fk
+FOREIGN KEY (customer_id) REFERENCES review_demo.customers (customer_id);
+ALTER TABLE review_demo.orders
+ADD CONSTRAINT orders_order_number_key UNIQUE (order_number);
+
+-- Confirm the installed constraints.
+\d review_demo.orders
+SELECT conname, contype, convalidated
+FROM pg_constraint
+WHERE conrelid = 'review_demo.orders'::regclass
+ORDER BY conname;
+
+-- Verbose psql errors include SQLSTATE codes. Execute each ROLLBACK after its insert error.
+\set VERBOSITY verbose
+BEGIN;
+INSERT INTO review_demo.orders (order_id, customer_id, order_number)
+VALUES (502, 999, 'ORD-1002');
+ROLLBACK;
+BEGIN;
+INSERT INTO review_demo.orders (order_id, customer_id, order_number)
+VALUES (503, 101, 'ORD-1001');
+ROLLBACK;
+
+-- Positive control: inspect the inserted row before rolling back.
+BEGIN;
+INSERT INTO review_demo.orders (order_id, customer_id, order_number)
+VALUES (504, 101, 'ORD-1002');
+SELECT order_id, customer_id, order_number
+FROM review_demo.orders WHERE order_id = 504;
+ROLLBACK;
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,40 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 45: Measured Comparison
+Resource: Measured comparison worksheet
+Purpose: Record comparable runs, result checks, tradeoffs, and a decision supported by the observed workload.
+
+TEST CONDITIONS
+Baseline database and snapshot record: ______
+Tuned database and common-snapshot record: ______
+Only intended schema or index difference: ______
+PostgreSQL version, server resources, and relevant settings on each side: ______
+Data scale and row-count checks: ______
+Competing workload and run date: ______
+Timing method: one warm-up followed by three recorded EXPLAIN (ANALYZE, BUFFERS) executions on each side; record any departure from this method.
+
+REPEAT FOR EVERY REPRESENTATIVE QUERY AND INPUT
+Query name and exact saved SQL: ______
+Input values and why representative: ______
+Result-check method, compared files or reference results, and outcome: ______
+Baseline Execution Time, milliseconds, runs 1 / 2 / 3: ______ / ______ / ______
+Tuned Execution Time, milliseconds, runs 1 / 2 / 3: ______ / ______ / ______
+Baseline median and range, milliseconds: ______ / ______
+Tuned median and range, milliseconds: ______ / ______
+Absolute reduction in milliseconds = baseline median - tuned median: ______
+Percentage reduction, if baseline median is positive = 100 × (baseline median - tuned median) / baseline median: ______
+Observed plan operations, actual and estimated rows, and relevant buffers: ______
+Observation, limited to what the runs and checks show: ______
+Interpretation and plausible alternative explanations: ______
+Classification: improvement / regression / no clear difference: ______
+
+SEPARATE TRADEOFFS
+Previously measured write operation, method, input, baseline and tuned observations: ______
+Previously measured index storage and its measurement method: ______
+Why these tradeoffs do or do not suit the documented query mix: ______
+
+CONCLUSION
+What the comparison supports at this data scale and under these conditions: ______
+Observed variability or unresolved comparability issues: ______
+Decision on the already tested change, with the reason: ______
+Files retained: baseline and tuned result files, individual plan files, saved SQL, baseline environment record, and this completed worksheet.
+
+Verified course plan date: 2026-11-04

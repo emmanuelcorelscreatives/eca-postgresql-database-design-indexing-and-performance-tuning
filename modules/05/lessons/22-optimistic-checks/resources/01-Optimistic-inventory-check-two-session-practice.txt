@@ -1,0 +1,42 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 22: Optimistic Checks
+Resource: Optimistic inventory check: two-session practice
+Purpose: Copyable commands and run order for reproducing the success, stale-version, and insufficient-stock outcomes.
+
+Use two psql sessions connected to the same disposable practice database. Run each block in order. Create optimistic_demo only in a database where that schema does not already exist.
+
+LEFT — SET UP
+\set AUTOCOMMIT on
+CREATE SCHEMA optimistic_demo;
+CREATE TABLE optimistic_demo.inventory (sku text PRIMARY KEY, on_hand integer NOT NULL CHECK (on_hand >= 0), version bigint NOT NULL DEFAULT 1 CHECK (version >= 1));
+INSERT INTO optimistic_demo.inventory (sku, on_hand) VALUES ('SKU-42', 12);
+
+LEFT — READ, THEN PAUSE
+BEGIN ISOLATION LEVEL READ COMMITTED;
+SELECT sku, on_hand, version FROM optimistic_demo.inventory WHERE sku = 'SKU-42';
+
+RIGHT — READ AND RESERVE THREE
+\set AUTOCOMMIT on
+SELECT sku, on_hand, version FROM optimistic_demo.inventory WHERE sku = 'SKU-42';
+UPDATE optimistic_demo.inventory SET on_hand = on_hand - 3, version = version + 1 WHERE sku = 'SKU-42' AND version = 1 AND on_hand >= 3 RETURNING sku, on_hand, version;
+
+LEFT — TEST THE OLD VERSION
+UPDATE optimistic_demo.inventory SET on_hand = on_hand - 4, version = version + 1 WHERE sku = 'SKU-42' AND version = 1 AND on_hand >= 4 RETURNING sku, on_hand, version;
+ROLLBACK;
+SELECT sku, on_hand, version FROM optimistic_demo.inventory WHERE sku = 'SKU-42';
+
+LEFT — MAKE A NEW DECISION FROM VERSION TWO
+BEGIN ISOLATION LEVEL READ COMMITTED;
+UPDATE optimistic_demo.inventory SET on_hand = on_hand - 4, version = version + 1 WHERE sku = 'SKU-42' AND version = 2 AND on_hand >= 4 RETURNING sku, on_hand, version;
+COMMIT;
+
+RIGHT — CHECK, THEN EXERCISE A REUSABLE GUARDED UPDATE
+SELECT sku, on_hand, version FROM optimistic_demo.inventory WHERE sku = 'SKU-42';
+PREPARE reserve_stock(text, bigint, integer) AS UPDATE optimistic_demo.inventory SET on_hand = on_hand - $3, version = version + 1 WHERE sku = $1 AND version = $2 AND on_hand >= $3 AND $3 > 0 RETURNING sku, on_hand, version;
+EXECUTE reserve_stock('SKU-42', 3, 1);
+EXECUTE reserve_stock('SKU-42', 3, 1);
+EXECUTE reserve_stock('SKU-42', 4, 5);
+SELECT sku, on_hand, version FROM optimistic_demo.inventory WHERE sku = 'SKU-42';
+
+Checkpoints for this fresh fixture: the first right-session reservation returns (SKU-42, 9, 2); the left stale-version attempt updates zero rows; the left fresh-version attempt returns (SKU-42, 5, 3); the first prepared execution returns (SKU-42, 4, 4); both subsequent prepared executions update zero rows. PostgreSQL reports a zero-row UPDATE as a normal command outcome, and RETURNING supplies rows actually updated. ([postgresql.org](https://www.postgresql.org/docs/current/sql-update.html?utm_source=openai)) At read committed, a later command can observe a concurrent commit; psql autocommit makes each successful right-session command its own committed transaction. ([postgresql.org](https://www.postgresql.org/docs/16/transaction-iso.html?utm_source=openai)) ROLLBACK discards changes made in its transaction. ([postgresql.org](https://www.postgresql.org/docs/15/sql-rollback.html?utm_source=openai)) PREPARE accepts positional parameters used by EXECUTE. ([postgresql.org](https://www.postgresql.org/docs/12/sql-prepare.html?utm_source=openai))
+
+Verified course plan date: 2026-11-04

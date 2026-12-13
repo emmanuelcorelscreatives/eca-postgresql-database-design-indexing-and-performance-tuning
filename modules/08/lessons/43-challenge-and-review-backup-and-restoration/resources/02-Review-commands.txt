@@ -1,0 +1,24 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 43: Challenge and Review: Backup and Restoration
+Resource: Review commands
+Purpose: Capture the archive listing, target checks, comparison, role repair, and repeated acceptance checks.
+
+Prerequisites: backup/orders.dump is the archive used for the completed isolated restore; evidence/source_checks.txt was captured from the source state represented by that archive; the separate target cluster has a restored order_verify database. Create the evidence and sql directories before saving files. Confirm that your connection settings point to the intended isolated cluster and that the administrator has the required privileges.
+
+pg_restore --list backup/orders.dump > evidence/archive_list.txt
+psql -X -v ON_ERROR_STOP=1 -A -t -F '|' -d order_verify -f sql/reconcile.sql > evidence/target_checks.txt
+diff -u evidence/source_checks.txt evidence/target_checks.txt
+echo $?
+psql -X -v ON_ERROR_STOP=1 -d order_verify -f sql/role_probe.sql
+
+After checking the approved definition and grants:
+psql -X -v ON_ERROR_STOP=1 -d order_verify -f sql/role_bootstrap.sql
+psql -X -v ON_ERROR_STOP=1 -d order_verify -f sql/access_grants.sql
+psql -X -v ON_ERROR_STOP=1 -d order_verify -f sql/role_probe.sql
+psql -X -v ON_ERROR_STOP=1 -d order_verify -f sql/access_check.sql > evidence/access_after.txt
+psql -X -v ON_ERROR_STOP=1 -A -t -F '|' -d order_verify -f sql/reconcile.sql > evidence/target_checks_after.txt
+diff -u evidence/source_checks.txt evidence/target_checks_after.txt
+echo $?
+
+For diff, exit status 0 means identical files; 1 means differences; a higher status indicates a comparison problem. Check the exit status of each database command as it runs. Use the project's existing reference-query and integrity-check scripts as additional acceptance evidence.
+
+Verified course plan date: 2026-11-04

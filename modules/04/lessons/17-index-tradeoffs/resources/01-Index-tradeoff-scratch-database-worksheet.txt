@@ -1,0 +1,88 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 17: Index Tradeoffs
+Resource: Index tradeoff scratch-database worksheet
+Purpose: Run matching read, storage, and write checks and record the observed tradeoff without supplying invented results.
+
+Run in a scratch PostgreSQL database where you can create a schema. The setup uses the name index_lab; use a fresh scratch database for another complete run. Keep each EXPLAIN output.
+
+SETUP
+CREATE SCHEMA index_lab;
+CREATE TABLE index_lab.orders_plain (order_id bigint PRIMARY KEY, status text NOT NULL, placed_at timestamptz NOT NULL, customer_id integer NOT NULL);
+CREATE TABLE index_lab.orders_indexed (LIKE index_lab.orders_plain INCLUDING ALL);
+INSERT INTO index_lab.orders_plain (order_id, status, placed_at, customer_id)
+SELECT g, CASE WHEN g % 20 = 0 THEN 'open' ELSE 'closed' END,
+       TIMESTAMPTZ '2026-01-01 00:00:00+00' + g * INTERVAL '1 minute',
+       g % 10000
+FROM generate_series(1, 200000) AS s(g);
+INSERT INTO index_lab.orders_indexed SELECT * FROM index_lab.orders_plain;
+CREATE INDEX orders_read_idx ON index_lab.orders_indexed (status, placed_at DESC, order_id DESC);
+ANALYZE index_lab.orders_plain;
+ANALYZE index_lab.orders_indexed;
+
+CHECK MATCHING DATA
+SELECT 'plain' AS variant, count(*) AS rows FROM index_lab.orders_plain
+UNION ALL
+SELECT 'candidate', count(*) FROM index_lab.orders_indexed;
+SELECT
+  (SELECT array_agg(order_id ORDER BY placed_at DESC, order_id DESC)
+   FROM (SELECT order_id, placed_at FROM index_lab.orders_plain
+         WHERE status = 'open'
+         ORDER BY placed_at DESC, order_id DESC LIMIT 20) AS p)
+  =
+  (SELECT array_agg(order_id ORDER BY placed_at DESC, order_id DESC)
+   FROM (SELECT order_id, placed_at FROM index_lab.orders_indexed
+         WHERE status = 'open'
+         ORDER BY placed_at DESC, order_id DESC LIMIT 20) AS i)
+  AS same_top_20;
+
+READ PLANS: run each several times; alternate which runs first. Record actual plan nodes, Execution Time, and buffer activity for comparable runs.
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT order_id, placed_at FROM index_lab.orders_plain
+WHERE status = 'open'
+ORDER BY placed_at DESC, order_id DESC LIMIT 20;
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT order_id, placed_at FROM index_lab.orders_indexed
+WHERE status = 'open'
+ORDER BY placed_at DESC, order_id DESC LIMIT 20;
+
+SPACE: record the returned sizes before the write batches.
+SELECT 'plain' AS variant,
+       pg_size_pretty(pg_table_size('index_lab.orders_plain'::regclass)) AS table_size,
+       pg_size_pretty(pg_indexes_size('index_lab.orders_plain'::regclass)) AS indexes_size,
+       pg_size_pretty(pg_total_relation_size('index_lab.orders_plain'::regclass)) AS total_size
+UNION ALL
+SELECT 'candidate',
+       pg_size_pretty(pg_table_size('index_lab.orders_indexed'::regclass)),
+       pg_size_pretty(pg_indexes_size('index_lab.orders_indexed'::regclass)),
+       pg_size_pretty(pg_total_relation_size('index_lab.orders_indexed'::regclass));
+SELECT pg_size_pretty(pg_relation_size('index_lab.orders_read_idx'::regclass)) AS candidate_index_size;
+
+WRITES: run the INSERT pair once, then the UPDATE pair once, then the DELETE pair once. EXPLAIN ANALYZE executes these commands. Record each Execution Time, WAL bytes, and relevant buffer activity. For another complete trial, rebuild both tables in a fresh scratch database.
+EXPLAIN (ANALYZE, BUFFERS, WAL)
+INSERT INTO index_lab.orders_plain (order_id, status, placed_at, customer_id)
+SELECT g, CASE WHEN g % 20 = 0 THEN 'open' ELSE 'closed' END,
+       TIMESTAMPTZ '2026-01-01 00:00:00+00' + g * INTERVAL '1 minute',
+       g % 10000
+FROM generate_series(200001, 205000) AS s(g);
+EXPLAIN (ANALYZE, BUFFERS, WAL)
+INSERT INTO index_lab.orders_indexed (order_id, status, placed_at, customer_id)
+SELECT g, CASE WHEN g % 20 = 0 THEN 'open' ELSE 'closed' END,
+       TIMESTAMPTZ '2026-01-01 00:00:00+00' + g * INTERVAL '1 minute',
+       g % 10000
+FROM generate_series(200001, 205000) AS s(g);
+EXPLAIN (ANALYZE, BUFFERS, WAL)
+UPDATE index_lab.orders_plain SET status = 'processed'
+WHERE order_id BETWEEN 200001 AND 205000;
+EXPLAIN (ANALYZE, BUFFERS, WAL)
+UPDATE index_lab.orders_indexed SET status = 'processed'
+WHERE order_id BETWEEN 200001 AND 205000;
+EXPLAIN (ANALYZE, BUFFERS, WAL)
+DELETE FROM index_lab.orders_plain
+WHERE order_id BETWEEN 200001 AND 205000;
+EXPLAIN (ANALYZE, BUFFERS, WAL)
+DELETE FROM index_lab.orders_indexed
+WHERE order_id BETWEEN 200001 AND 205000;
+
+DECISION RECORD
+Read result check: ______. Plain read plan and repeated times: ______. Candidate read plan and repeated times: ______. Candidate index size and difference in total sizes: ______. Plain versus candidate INSERT time and WAL bytes: ______. UPDATE: ______. DELETE: ______. Expected frequency of the read and each write in the application: ______. Keep or reject the candidate index, with one sentence relating measured benefit to measured costs: ______. Limits of this scratch comparison: ______.
+
+Verified course plan date: 2026-11-04

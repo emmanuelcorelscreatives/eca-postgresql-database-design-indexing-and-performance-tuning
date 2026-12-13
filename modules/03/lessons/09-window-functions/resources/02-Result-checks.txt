@@ -1,0 +1,13 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 9: Window Functions
+Resource: Result checks
+Purpose: Check partition boundaries, ties, and row-by-row calculations against the practice inputs.
+
+Ranking: customer 101's orders 1002 and 1003 both have sales_rank 1 and dense_sales_rank 1; their order_position values are 1 and 2. Order 1001 has sales_rank 3 and dense_sales_rank 2. Customer 202's order 2001 starts at sales_rank 1.
+
+Chronological comparison: customer 101's running_total values, in order_id order, are 40.00, 110.00, 180.00, and 200.00. Customer 202's are 60.00 and 90.00. For each customer's first order, previous_total and change_from_previous are null. Orders 1002 and 1003 have change_from_previous values of 30.00 and 0.00.
+
+Default-frame comparison: orders 1002 and 1003 both have total_through_time_group 180.00. These are expected values calculated from the supplied practice rows, for comparison with your query results.
+
+PostgreSQL documentation supports the partition, ordering, and default-frame behavior used here. ([postgresql.org](https://www.postgresql.org/docs/current/tutorial-window.html?utm_source=openai)) Its window-function reference specifies rank, dense_rank, and lag behavior. ([postgresql.org](https://www.postgresql.org/docs/current/functions-window.html?utm_source=openai)) Its CREATE TABLE reference specifies the session lifetime of a temporary table. ([postgresql.org](https://www.postgresql.org/docs/18/sql-createtable.html?utm_source=openai))
+
+Verified course plan date: 2026-11-04

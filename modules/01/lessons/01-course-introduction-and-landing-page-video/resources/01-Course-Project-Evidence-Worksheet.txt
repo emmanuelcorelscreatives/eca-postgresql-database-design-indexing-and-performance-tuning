@@ -1,0 +1,143 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 1: Course Introduction and Landing-Page Video
+Resource: Course Project Evidence Worksheet
+Purpose: Create the initial map of the eight project stages, tested environment, and evidence expected from the final submission.
+
+# PostgreSQL Order-Processing Project Evidence Worksheet
+
+## 1. Project outcome
+Describe the finished project in two or three sentences.
+
+The finished project will:
+
+
+A reviewer should be able to:
+
+
+## 2. Starting-skills check
+Mark each item when you can perform it without step-by-step assistance.
+
+- [ ] Recognize tables, rows, columns, keys, and relationships.
+- [ ] Read and write basic SELECT statements.
+- [ ] Read and write basic INSERT, UPDATE, and DELETE statements.
+- [ ] Join related tables.
+- [ ] Edit and save plain-text files.
+- [ ] Run a command in a terminal.
+- [ ] Connect to a PostgreSQL database with a SQL client.
+- [ ] Run a saved SQL script.
+- [ ] Save or export query output.
+
+## 3. Eight-stage project map
+
+### Stage 1: Transactional Design
+Expected evidence:
+- Documented requirements and decisions
+- Versioned schema scripts
+- Integrity checks and captured results
+
+### Stage 2: SQL for Maintainable Applications
+Expected evidence:
+- Parameterized application queries
+- Reference results
+- Edge-case and reconciliation checks
+
+### Stage 3: Indexes and Execution Plans
+Expected evidence:
+- Documented access patterns
+- Index definitions and decision notes
+- Comparable before-and-after plans
+- Timings, result checks, storage notes, and write-impact notes
+
+### Stage 4: Concurrency and Transactions
+Expected evidence:
+- Reproducible competing-session sequence
+- Database evidence for conflicts or blocking
+- Invariant checks
+- Retry-policy record and results
+
+### Stage 5: Database Operations
+Expected evidence:
+- Application role and privilege checks
+- Connection and configuration record
+- Statistics, vacuum, log, or monitoring evidence used in diagnoses
+- Operational decision notes
+
+### Stage 6: Schema Evolution and Data Loads
+Expected evidence:
+- Staged migration scripts
+- Data-transition record
+- Import staging and validation results
+- Corrected, rejected, and unresolved row records
+
+### Stage 7: Backup and Restoration
+Expected evidence:
+- Backup scope and exclusions
+- Restore commands and isolated target record
+- Data, integrity, and reference-query reconciliation
+- Recovery runbook and observed recovery time
+
+### Stage 8: Capstone Tuning Report
+Expected evidence:
+- Reproducible workload baseline
+- Controlled baseline-versus-tuned comparison
+- Integrated decision record
+- Operations handover
+- Known limitations and open issues
+- Reproduction instructions for an independent reviewer
+
+## 4. Tested-environment record
+
+Test date:
+
+PostgreSQL server version:
+
+SQL client and version:
+
+Connection target:
+
+Database name:
+
+Database role:
+
+Operating system or container image:
+
+Available permissions:
+
+Configuration snapshot file:
+
+Data scale:
+
+Workload command or script:
+
+Hosted or paid capabilities used:
+
+Clearly labeled simulations used:
+
+## 5. Evidence-quality check
+For each reported result, confirm:
+
+- [ ] The exact command or script is saved.
+- [ ] The tested environment is identified.
+- [ ] The data scale is recorded.
+- [ ] The expected result is stated.
+- [ ] Correctness was checked.
+- [ ] Raw output is preserved.
+- [ ] Comparison conditions are recorded.
+- [ ] Relevant decisions and rejected options are documented.
+- [ ] Credentials and secrets are excluded.
+- [ ] Known limitations and unresolved issues are visible.
+
+## 6. Final reproducibility check
+An independent reviewer can:
+
+- [ ] Begin with README.md.
+- [ ] Recreate or connect to the tested environment.
+- [ ] Execute schema and migration scripts in the correct order.
+- [ ] Run the application query checks.
+- [ ] Locate raw plans, timings, and result comparisons.
+- [ ] Review integrity and concurrency evidence.
+- [ ] Verify application access boundaries.
+- [ ] Follow the import review path for rejected records.
+- [ ] Follow the recovery runbook in an isolated target.
+- [ ] Identify the project's most important limitation and open issues.
+
+Verified course plan date: 2026-11-04

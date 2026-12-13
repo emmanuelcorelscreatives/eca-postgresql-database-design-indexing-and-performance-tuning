@@ -1,0 +1,33 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 40: Restore Verification
+Resource: restore-verification-commands
+Purpose: Run the isolated custom-archive restore and compare it with source evidence captured for the backup state.
+
+Example assumptions: the source project uses PostgreSQL 17; backups/order_project.dump is a custom-format archive; checks/restore_checks.sql matches the source schema; evidence/source_reference.csv was captured for the state represented by that archive. Replace the example version, table names, required order IDs, and application-result query with the project's recorded values. Do not regenerate source evidence from a live database that has advanced beyond the backup.
+
+mkdir -p evidence checks
+pg_restore --list backups/order_project.dump
+
+docker run --name order-restore-lab --publish 127.0.0.1:55432:5432 --env POSTGRES_PASSWORD=restore-lab-only --detach postgres:17
+docker exec order-restore-lab pg_isready -U postgres
+
+Wait until the instance reports that it accepts connections. The example password is only for a disposable local lab.
+
+psql -h 127.0.0.1 -p 55432 -U postgres -d postgres -W -c "CREATE DATABASE order_restore_check TEMPLATE template0;"
+psql -h 127.0.0.1 -p 55432 -U postgres -d order_restore_check -W -c "SELECT current_database(), current_setting('server_version');"
+
+Check the archive inventory and backup-scope record for prerequisites. This example intentionally omits restoration of original object ownership and grants. If the archive needs an extension or another target prerequisite, establish it in the isolated instance before restoring; do not discard required archive objects to make the command pass.
+
+pg_restore --exit-on-error --single-transaction --no-owner --no-acl -h 127.0.0.1 -p 55432 -U postgres -W -d order_restore_check backups/order_project.dump
+
+Run the identical check SQL against the target. Confirm that the command exits successfully before trusting its redirected output:
+
+psql -X -v ON_ERROR_STOP=1 --csv -h 127.0.0.1 -p 55432 -U postgres -d order_restore_check -W -f checks/restore_checks.sql > evidence/restore_reference.csv
+diff -u evidence/source_reference.csv evidence/restore_reference.csv
+
+A source-evidence capture command, used only when the source database represents the backup state, is:
+
+psql -X -v ON_ERROR_STOP=1 --csv -d order_project -f checks/restore_checks.sql > evidence/source_reference.csv
+
+For sign-off, confirm a successful restore and check-script exit, matching expected record values and catalog definitions, zero integrity-violation counts, and matching established application results. A silent diff means only that these two output files match. Ownership and grants were excluded from this lab restore and require their own dependency and access check.
+
+Verified course plan date: 2026-11-04

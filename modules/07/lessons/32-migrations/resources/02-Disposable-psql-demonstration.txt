@@ -1,0 +1,64 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 32: Migrations
+Resource: Disposable psql demonstration
+Purpose: Reproduce the example sequence in a separate schema and inspect each boundary before continuing.
+
+-- Run in a disposable database. These setup statements are intended to run once.
+CREATE SCHEMA migration_demo;
+CREATE TABLE migration_demo.orders (
+    order_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    customer_note text
+);
+INSERT INTO migration_demo.orders (customer_note)
+VALUES ('Leave by door'), ('Call on arrival'), (NULL);
+
+-- Expand.
+ALTER TABLE migration_demo.orders ADD COLUMN delivery_note text;
+
+-- Initial copy; old column remains authoritative.
+UPDATE migration_demo.orders
+SET delivery_note = customer_note
+WHERE delivery_note IS DISTINCT FROM customer_note;
+
+-- One new-style writer and one old-style writer during overlap.
+UPDATE migration_demo.orders
+SET customer_note = 'Use side entrance',
+    delivery_note = 'Use side entrance'
+WHERE order_id = 1;
+UPDATE migration_demo.orders
+SET customer_note = 'Ring twice'
+WHERE order_id = 2;
+SELECT order_id, customer_note, delivery_note
+FROM migration_demo.orders
+ORDER BY order_id;
+SELECT count(*) AS mismatched_rows
+FROM migration_demo.orders
+WHERE customer_note IS DISTINCT FROM delivery_note;
+
+-- In this fixture, the old-style update above is the last old write.
+-- In a real rollout, establish that independently before this final copy.
+UPDATE migration_demo.orders
+SET delivery_note = customer_note
+WHERE delivery_note IS DISTINCT FROM customer_note;
+SELECT count(*) AS mismatched_rows
+FROM migration_demo.orders
+WHERE customer_note IS DISTINCT FROM delivery_note;
+
+-- New reads; dual writes continue while old readers exist.
+SELECT order_id, delivery_note
+FROM migration_demo.orders
+ORDER BY order_id;
+UPDATE migration_demo.orders
+SET customer_note = 'Gate code at entrance',
+    delivery_note = 'Gate code at entrance'
+WHERE order_id = 3;
+SELECT count(*) AS mismatched_rows
+FROM migration_demo.orders
+WHERE customer_note IS DISTINCT FROM delivery_note;
+
+-- Contract only after old readers and dependent objects are retired.
+ALTER TABLE migration_demo.orders DROP COLUMN customer_note;
+SELECT order_id, delivery_note
+FROM migration_demo.orders
+ORDER BY order_id;
+
+Verified course plan date: 2026-11-04

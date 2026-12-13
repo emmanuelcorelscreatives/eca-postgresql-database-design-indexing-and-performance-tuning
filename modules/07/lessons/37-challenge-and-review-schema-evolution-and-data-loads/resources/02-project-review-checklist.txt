@@ -1,0 +1,18 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 37: Challenge and Review: Schema Evolution and Data Loads
+Resource: project-review-checklist.txt
+Purpose: Transfer the demonstration to the existing project without replacing its real query suite or batch evidence.
+
+Schema evolution and data-load review
+
+[ ] Preserve the original migration files, supplied batch, and a separate version of each repair.
+[ ] Identify the established application queries, exact query versions, parameters, and comparison cohort.
+[ ] Save reference results before the change; rerun the same queries over the same cohort afterward.
+[ ] Compare result rows in both directions, retaining duplicates where they matter. Explain legitimate changes caused by newly accepted orders separately.
+[ ] Give every source row a stable batch ID and source-row ID; retain its original values.
+[ ] Record exactly one current outcome per row: accepted, corrected, rejected, or unresolved. Preserve the original and corrected value when a correction is approved.
+[ ] Record a reason for rejection, correction, or unresolved review; identify who can settle an unresolved business value.
+[ ] Reconcile source count with all four outcome counts. Check for missing decisions, decisions without source rows, and eligible decisions without corresponding target records.
+[ ] Retrieve each rejected row by batch ID and source-row ID, including original values and reason. Keep that evidence after the import session ends.
+[ ] Save the final query comparisons, reconciliation results, rejected-row inspection, correction reasons, and any limits on what the checks establish.
+
+Verified course plan date: 2026-11-04

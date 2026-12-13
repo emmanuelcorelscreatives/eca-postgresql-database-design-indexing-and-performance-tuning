@@ -1,0 +1,44 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 7: Challenge and Review: Transactional Design
+Resource: Stage 1 review record
+Purpose: Retain reproducible acceptance-test evidence and a reasoned record of each schema correction or unresolved issue.
+
+Database or isolated copy: ____________________
+Earlier schema revision: ____________________
+Corrected schema revision: ____________________
+Business rule for customer relationship: ____________________
+Business rule and scope for order-number uniqueness: ____________________
+
+Test 1 — order naming a nonexistent customer
+Exact SQL input: ____________________
+Expected database response and applicable constraint: ____________________
+Observed response before correction: ____________________
+Observed response after correction: ____________________
+Final assessment: PASS / FAIL / UNRESOLVED
+
+Test 2 — repeated business order number
+Exact SQL input: ____________________
+Expected database response and applicable constraint: ____________________
+Observed response before correction: ____________________
+Observed response after correction: ____________________
+Final assessment: PASS / FAIL / UNRESOLVED
+
+Test 3 — valid order with an existing customer and unused order number
+Exact SQL input: ____________________
+Expected database response: ____________________
+Observed response, including selected row: ____________________
+Final assessment: PASS / FAIL / UNRESOLVED
+
+Existing-row checks before correction
+Orphan query and observed rows: ____________________
+Duplicate-number query and observed rows: ____________________
+Disposition of any affected existing rows: ____________________
+
+Correction or unresolved limitation
+Original constraint gap or other cause: ____________________
+Exact schema change, if applied: ____________________
+Why the change matches the documented business rule: ____________________
+Constraint inspection after change: ____________________
+Unresolved issue, affected rows, and required decision: ____________________
+Location of saved SQL, schema revisions, and observed test output: ____________________
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,99 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 49: Challenge and Review: Capstone Tuning Report
+Resource: Compact independent-review example
+Purpose: Create a small, reproducible order-processing example; capture before-and-after results and plans; expose and correct a moved-path failure; restore an archive into an isolated database; and run matching assertions.
+
+Prerequisites: a Bash-compatible shell, PostgreSQL command-line tools on PATH, a working local database connection, and permission to create two databases. Run from a new, empty working directory. Do not use these database names if they already exist. Stop on any unexpected error. The deliberate stale-path restore is the one expected failure.
+
+mkdir submission
+cat > submission/setup.sql <<'SQL'
+CREATE TABLE orders (
+  order_id integer PRIMARY KEY
+);
+CREATE TABLE order_lines (
+  line_id integer PRIMARY KEY,
+  order_id integer NOT NULL REFERENCES orders(order_id),
+  quantity integer NOT NULL CHECK (quantity > 0)
+);
+INSERT INTO orders(order_id)
+SELECT g FROM generate_series(1, 10000) AS g;
+INSERT INTO order_lines(line_id, order_id, quantity)
+SELECT g, ((g - 1) / 10) + 1, 1
+FROM generate_series(1, 100000) AS g;
+ANALYZE orders;
+ANALYZE order_lines;
+SQL
+cat > submission/query.sql <<'SQL'
+SELECT order_id, sum(quantity) AS units
+FROM order_lines
+WHERE order_id BETWEEN 7000 AND 7050
+GROUP BY order_id
+ORDER BY order_id;
+SQL
+cat > submission/plan.sql <<'SQL'
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT order_id, sum(quantity) AS units
+FROM order_lines
+WHERE order_id BETWEEN 7000 AND 7050
+GROUP BY order_id
+ORDER BY order_id;
+SQL
+cat > submission/index.sql <<'SQL'
+CREATE INDEX order_lines_order_id_idx ON order_lines(order_id);
+SQL
+cat > submission/checks.sql <<'SQL'
+DO $$
+DECLARE
+  matching_orders bigint;
+  matching_units numeric;
+  all_ten boolean;
+BEGIN
+  IF (SELECT count(*) FROM orders) <> 10000 THEN
+    RAISE EXCEPTION 'orders count mismatch';
+  END IF;
+  IF (SELECT count(*) FROM order_lines) <> 100000 THEN
+    RAISE EXCEPTION 'order_lines count mismatch';
+  END IF;
+  IF (SELECT sum(quantity) FROM order_lines) <> 100000 THEN
+    RAISE EXCEPTION 'total quantity mismatch';
+  END IF;
+  SELECT count(*), sum(units), bool_and(units = 10)
+    INTO matching_orders, matching_units, all_ten
+  FROM (
+    SELECT order_id, sum(quantity) AS units
+    FROM order_lines
+    WHERE order_id BETWEEN 7000 AND 7050
+    GROUP BY order_id
+  ) AS reference_result;
+  IF matching_orders <> 51 OR matching_units <> 510 OR NOT all_ten THEN
+    RAISE EXCEPTION 'reference query mismatch';
+  END IF;
+END $$;
+SQL
+
+createdb capstone_review_source
+psql -X -v ON_ERROR_STOP=1 -d capstone_review_source -f submission/setup.sql
+psql -X -d capstone_review_source -c "SELECT version(), current_setting('work_mem'), current_setting('shared_buffers');"
+psql -X -A -t -v ON_ERROR_STOP=1 -d capstone_review_source -f submission/query.sql > submission/before.rows
+psql -X -v ON_ERROR_STOP=1 -d capstone_review_source -f submission/plan.sql > submission/before.plan
+psql -X -v ON_ERROR_STOP=1 -d capstone_review_source -f submission/index.sql
+psql -X -A -t -v ON_ERROR_STOP=1 -d capstone_review_source -f submission/query.sql > submission/after.rows
+psql -X -v ON_ERROR_STOP=1 -d capstone_review_source -f submission/plan.sql > submission/after.plan
+cmp submission/before.rows submission/after.rows
+psql -X -d capstone_review_source -c "SELECT pg_size_pretty(pg_relation_size('order_lines_order_id_idx')) AS index_size;"
+
+Read before.plan and after.plan. Record each observed operation, buffer information, and execution time; do not substitute an expected timing. If cmp reports a difference, stop and investigate before claiming a benefit.
+
+pg_dump -Fc -f submission/archive.dump capstone_review_source
+createdb capstone_review_restore
+mv submission reviewer_copy
+pg_restore -e --no-owner --no-acl -d capstone_review_restore submission/archive.dump
+# The preceding command uses the now-stale relative path and is expected to fail.
+ROOT="$PWD/reviewer_copy"
+pg_restore -e --no-owner --no-acl -d capstone_review_restore "$ROOT/archive.dump"
+echo $?
+psql -X -v ON_ERROR_STOP=1 -d capstone_review_source -f "$ROOT/checks.sql"
+psql -X -v ON_ERROR_STOP=1 -d capstone_review_restore -f "$ROOT/checks.sql"
+
+For a Windows PowerShell review, use PowerShell file-creation, move, and file-comparison commands, and adapt the path syntax; keep the PostgreSQL SQL and database checks unchanged. This example’s generated data and expected assertions are instructional inputs, not substitutes for the actual submitted project artifacts.
+
+Verified course plan date: 2026-11-04

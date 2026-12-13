@@ -1,0 +1,12 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 16: EXPLAIN ANALYZE
+Resource: Executed-plan reading checklist
+Purpose: A compact reference for interpreting a plan without confusing estimates and measurements.
+
+1. Record the exact query. "EXPLAIN ANALYZE" executes it; a data-changing statement can have real side effects. ([postgresql.org](https://www.postgresql.org/docs/18/sql-explain.html?utm_source=openai))
+2. Trace the indented operations from inputs toward the top node. Estimated "rows" means rows emitted by a node, not necessarily rows examined. ([postgresql.org](https://www.postgresql.org/docs/current/using-explain.html))
+3. At each important node, compare estimated "rows" with actual "rows" and check "loops". Actual rows and node times are averages per execution when a node runs repeatedly. ([postgresql.org](https://www.postgresql.org/docs/current/using-explain.html?utm_source=openai))
+4. Keep "cost" separate from "actual time": costs use planner units; actual times use milliseconds. Parent-node work includes child-node work. ([postgresql.org](https://www.postgresql.org/docs/current/using-explain.html?utm_source=openai))
+5. Use "Filter", "Rows Removed by Filter", buffer counts, and the bottom "Execution Time" to locate evidence relevant to a question. Buffer information is included with "ANALYZE" in PostgreSQL 18. ([postgresql.org](https://www.postgresql.org/docs/current/using-explain.html))
+6. A large estimate mismatch is a starting point, not a diagnosis. PostgreSQL’s documented correlated-column example estimates one row and measures one hundred for its combined condition. ([postgresql.org](https://www.postgresql.org/docs/18/multivariate-statistics-examples.html))
+
+Verified course plan date: 2026-11-04

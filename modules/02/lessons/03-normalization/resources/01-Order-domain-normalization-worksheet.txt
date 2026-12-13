@@ -1,0 +1,23 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 3: Normalization
+Resource: Order-domain normalization worksheet
+Purpose: Give the student a reusable record of the entity model and the reasons for keeping or separating each fact.
+
+Starting example: A flat order-line report repeats customer_ref and customer_name on every purchased product, and repeats product_ref and product_name on every sale. Use the report to discover facts, not as the storage model.
+
+Model to adapt to your documented requirements:
+Customers: customer_ref, customer_name, email. Owns the current customer profile.
+Products: product_ref, product_name, current_list_price. Owns the current catalog description.
+Orders: order_ref, customer_ref, placed_at, status. Owns facts about an order as a whole.
+OrderLines: order_ref, line_no, product_ref, quantity, unit_price_at_order. Owns facts about one product line on one order.
+
+Intended relationships: one customer can have many orders; one order can have many lines; one product can appear on many lines. Order_ref together with line_no distinguishes a line in this conceptual model.
+
+For each additional requirement, fill in: Fact: ______. What does it describe: customer / product / order / line / another entity? ______. Does it change independently of other facts in that entity? ______. Where is its authoritative home? ______.
+
+For each proposed stored copy, fill in: Copied value: ______. Distinct business meaning, if any: ______. Capture event: ______. Should later source changes alter the copy? ______. What action keeps the copy correct? ______. If the copy has no distinct meaning or maintenance rule, reconsider storing it.
+
+Worked decision: current_list_price belongs to Products. unit_price_at_order belongs to OrderLines because it records the price agreed for that line when the order was placed; a later catalog price change does not rewrite the historical line price. A displayed order total can be calculated from line quantities and agreed prices; displaying it alone is not a reason to store a second total.
+
+Self-check: Can a product exist without a sale? Can the same customer place multiple orders without copying their current profile? Can an order have several lines without product_1 and product_2 columns? Can you explain a historical line price that differs from today’s list price? Revise the diagram wherever your answer depends on an unexplained duplicate.
+
+Verified course plan date: 2026-11-04

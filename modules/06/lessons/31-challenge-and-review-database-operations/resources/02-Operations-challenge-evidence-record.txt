@@ -1,0 +1,35 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 31: Challenge and Review: Database Operations
+Resource: Operations challenge evidence record
+Purpose: Keep expected behavior, observed behavior, corrections, and competing diagnoses together.
+
+Database and instance: ______
+PostgreSQL version and observation time: ______
+Application login role: ______
+Connected session_user and current_user: ______
+Relevant object owners and role memberships: ______
+Role definition and grant extract location: ______
+
+Access checks — one entry per required or forbidden statement:
+Statement and target object: ______
+Why required or forbidden: ______
+Test identity: ______
+Expected outcome: ______
+Observed outcome, including affected rows or exact error: ______
+Evidence extract and time: ______
+Correction, if needed, and reason: ______
+Observed result after rerunning both permitted and forbidden checks: ______
+
+Operational diagnosis:
+Affected request and symptom start time: ______
+Activity extract captured during symptom: ______
+Configuration or capacity extract captured at that time: ______
+Relevant log extract, with timestamp and instance, if present: ______
+Leading explanation and evidence supporting it: ______
+Misleading alternative and the evidence it would require: ______
+Evidence distinguishing the explanations for this request: ______
+Correction and observed result under comparable conditions: ______
+Remaining limitation of the evidence: ______
+
+Keep credentials out of the record. Preserve exact role, database, object, and statement names needed to reproduce the checks.
+
+Verified course plan date: 2026-11-04

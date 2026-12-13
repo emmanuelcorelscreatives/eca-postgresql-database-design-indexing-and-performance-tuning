@@ -1,0 +1,52 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 30: Guided Build: Database Operations
+Resource: Database operations practice commands
+Purpose: Run the controlled role, permission, and connection-limit demonstration in a project practice database.
+
+Use a practice database named orders_project, or replace that database name consistently. Run the setup as an administrative account with permission to create roles and these objects. Run this fixture only once in a practice database; it creates persistent test objects and a cluster-wide login role.
+
+Administrative psql session:
+SELECT current_database(), current_user;
+CREATE SCHEMA ops_demo;
+CREATE TABLE ops_demo.stock (sku text PRIMARY KEY, available integer NOT NULL CHECK (available >= 0));
+CREATE TABLE ops_demo.orders (order_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, sku text NOT NULL REFERENCES ops_demo.stock(sku), quantity integer NOT NULL CHECK (quantity > 0));
+CREATE TABLE ops_demo.private_notes (note text NOT NULL);
+INSERT INTO ops_demo.stock (sku, available) VALUES ('SKU-1', 10);
+CREATE ROLE orders_app_ops LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION CONNECTION LIMIT 2;
+\password orders_app_ops
+GRANT CONNECT ON DATABASE orders_project TO orders_app_ops;
+GRANT USAGE ON SCHEMA ops_demo TO orders_app_ops;
+GRANT SELECT, INSERT ON ops_demo.orders TO orders_app_ops;
+GRANT SELECT ON ops_demo.stock TO orders_app_ops;
+GRANT UPDATE (available) ON ops_demo.stock TO orders_app_ops;
+SELECT rolname, rolcanlogin, rolsuper, rolcreatedb, rolcreaterole, rolreplication, rolconnlimit FROM pg_roles WHERE rolname = 'orders_app_ops';
+\dn+ ops_demo
+\dp ops_demo.*
+SELECT relname, pg_get_userbyid(relowner) AS owner FROM pg_class WHERE relnamespace = 'ops_demo'::regnamespace AND relkind IN ('r', 'p') ORDER BY relname;
+
+First application terminal: psql -h localhost -U orders_app_ops -d orders_project -W
+SELECT session_user, current_user;
+SELECT sku, available FROM ops_demo.stock WHERE sku = 'SKU-1';
+BEGIN;
+UPDATE ops_demo.stock SET available = available - 1 WHERE sku = 'SKU-1' AND available >= 1 RETURNING sku, available;
+INSERT INTO ops_demo.orders (sku, quantity) VALUES ('SKU-1', 1) RETURNING order_id;
+ROLLBACK;
+DELETE FROM ops_demo.orders WHERE order_id = -1;
+SELECT * FROM ops_demo.private_notes;
+CREATE TABLE ops_demo.bad_table (id integer);
+Leave this terminal connected at the prompt.
+
+Second application terminal: psql -h localhost -U orders_app_ops -d orders_project -W
+Leave this terminal connected at the prompt.
+
+Administrative observation:
+SELECT now() AS observed_at, pid, usename, state, backend_start, state_change FROM pg_stat_activity WHERE datname = current_database() AND usename = 'orders_app_ops' AND backend_type = 'client backend' ORDER BY backend_start;
+
+Third application connection attempt, from another terminal: psql -h localhost -U orders_app_ops -d orders_project -W
+Record the actual error and its time. Do not leave a repeated retry loop running.
+
+Administrative comparison:
+SELECT now() AS observed_at, rolconnlimit, (SELECT count(*) FROM pg_stat_activity WHERE usename = 'orders_app_ops' AND backend_type = 'client backend') AS role_client_backends, current_setting('max_connections')::integer AS max_connections, (SELECT count(*) FROM pg_stat_activity WHERE backend_type = 'client backend') AS server_client_backends FROM pg_roles WHERE rolname = 'orders_app_ops';
+
+In the second application terminal, enter \q. Retry the third connection with the same psql command. Record whether it connects, then enter \q there. Close the remaining application connection when finished. For a real project, replace fixture object names and grants with the project's documented application operations; test those grants through an actual application-role login.
+
+Verified course plan date: 2026-11-04

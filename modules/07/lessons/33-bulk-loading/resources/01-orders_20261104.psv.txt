@@ -1,0 +1,13 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 33: Bulk Loading
+Resource: orders_20261104.psv
+Purpose: Unmodified six-record sample batch; save beside the SQL files in the directory from which psql is launched.
+
+ORD-201|C-01|2
+ORD-202|C-02|1
+|C-03|4
+ORD-204|C-04|two
+ORD-205|C-05|3|unexpected
+ORD-206|C-06|5
+
+
+Verified course plan date: 2026-11-04

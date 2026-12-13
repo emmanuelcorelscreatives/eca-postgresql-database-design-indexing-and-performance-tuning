@@ -1,0 +1,91 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 47: Review
+Resource: integrated-review-command-checklist.txt
+Purpose: Provides concise cross-platform commands and review questions for inspecting the project without changing its database design.
+
+INVENTORY
+
+Bash:
+find . -maxdepth 3 -type f | sort
+
+PowerShell:
+Get-ChildItem -Recurse -File | Sort-Object FullName
+
+Questions:
+[ ] Is every expected project area represented by an artifact?
+[ ] Are filenames specific enough to identify their purpose and version?
+[ ] Are any artifacts duplicated without a stated reason?
+
+CLAIM SEARCH
+
+Bash:
+grep -RInE 'faster|safe|verified|complete|no regression|production-ready' .
+
+PowerShell:
+Get-ChildItem -Recurse -File | Select-String -Pattern 'faster|safe|verified|complete|no regression|production-ready'
+
+Questions:
+[ ] Does each strong claim point to exact evidence?
+[ ] Does the claim state the conditions under which it was demonstrated?
+[ ] Is the wording broader than the evidence?
+
+REFERENCE FILE COMPARISON
+
+Bash:
+diff -u recovery/source_reference.txt recovery/restored_reference.txt
+
+PowerShell:
+Compare-Object (Get-Content recovery/source_reference.txt) (Get-Content recovery/restored_reference.txt)
+
+Questions:
+[ ] Do the recorded reference outputs match?
+[ ] Does the comparison cover only these files, or is a broader conclusion being claimed?
+[ ] Are schema and query-suite versions included in both records?
+
+TUNING COMPARABILITY
+
+[ ] Same query text identifier
+[ ] Same parameter values
+[ ] Same data snapshot
+[ ] Same PostgreSQL configuration record
+[ ] Statistics preparation recorded
+[ ] Same repetition count
+[ ] Same cache policy
+[ ] Individual measurements retained
+[ ] Summary calculation stated
+[ ] Query results shown to match
+[ ] Index storage and write effects retained
+
+CONCURRENCY EVIDENCE
+
+[ ] Isolation level recorded
+[ ] Participating sessions identified
+[ ] Operation sequence recorded
+[ ] Conflict or visibility behavior recorded
+[ ] Final invariant checked
+[ ] Retry outcome recorded where applicable
+[ ] Number and scope of tested sequences stated
+
+OPERATIONS, MIGRATION, AND RESTORE
+
+[ ] Operational event has a timestamp and time zone
+[ ] Diagnosis cites logs or monitoring evidence
+[ ] Misleading alternative is distinguished by evidence
+[ ] Migration names its source batch
+[ ] Corrected, rejected, and unresolved records have recorded outcomes
+[ ] Post-migration query checks name the expected schema version
+[ ] Backup identity and isolated restore target are recorded
+[ ] Restore verification includes integrity and reference-result checks
+[ ] Excluded roles, tablespaces, configuration, or external dependencies are listed
+[ ] Each excluded dependency is resolved, assigned, or escalated
+
+FINAL DECISION CHECK
+
+[ ] Remaining uncertainties are ranked instead of merely listed
+[ ] The selected limitation has the highest combined impact, uncertainty, and exposure
+[ ] The limitation states a condition, consequence, and boundary
+[ ] The recommendation reduces the selected uncertainty directly
+[ ] The recommendation does not introduce an unrelated feature
+[ ] Completion criteria name the evidence required to close the limitation
+
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,42 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 1: Course Introduction and Landing-Page Video
+Resource: PostgreSQL Environment Capture Commands
+Purpose: Capture the SQL client version, server version, connection identity, and PostgreSQL settings used for project evidence.
+
+Run at the operating-system shell:
+
+psql --version
+
+Run after connecting with psql:
+
+SHOW server_version;
+
+\conninfo
+
+SELECT current_database(), current_user;
+
+To save a settings snapshot from psql, first make sure the "environment" directory exists and that psql was started from the project root. Then run:
+
+\o environment/pg_settings.txt
+SELECT name, setting, unit, source
+FROM pg_settings
+ORDER BY name;
+\o
+
+Record the following in "environment/environment.md":
+
+Test date:
+PostgreSQL server version:
+SQL client and version:
+Connection target:
+Database name:
+Database role:
+Operating system or container image:
+Available permissions:
+Configuration snapshot: environment/pg_settings.txt
+Data scale:
+Workload command or script:
+Simulation notes:
+
+Do not store passwords, connection secrets, private keys, or access tokens in the project files. If you use a client other than psql, run the equivalent server-version and connection checks and export the settings query result as plain text.
+
+Verified course plan date: 2026-11-04

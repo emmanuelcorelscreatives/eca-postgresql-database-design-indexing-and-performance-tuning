@@ -1,0 +1,41 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 28: Statistics and Vacuum
+Resource: Plan and space evidence worksheet
+Purpose: Keep observations separate from conclusions when explaining the table’s plan and space changes.
+
+Database: __________  Table: public.stats_vacuum_lab_28
+
+BASELINE
+Live open rows: __________  Scan operation: __________
+Scan estimated rows: __________  Scan actual rows: __________
+State values and estimated frequencies: __________
+Last manual/automatic analyze: __________ / __________
+Last manual/automatic vacuum: __________ / __________
+Estimated modified/dead rows: __________ / __________
+Main-file bytes: __________  Index bytes: __________
+
+AFTER UPDATE, BEFORE MAINTENANCE
+Live open rows: __________  Live closed rows: __________
+Scan operation: __________  Estimated/actual scan rows: __________ / __________
+Last manual/automatic analyze: __________ / __________
+Estimated modified/dead rows: __________ / __________
+Main-file bytes: __________  Index bytes: __________
+
+AFTER ANALYZE, BEFORE VACUUM
+State values and estimated frequencies: __________
+Scan operation: __________  Estimated/actual scan rows: __________ / __________
+Last manual/automatic analyze: __________ / __________
+
+AFTER VACUUM
+Verbose report observation: __________
+Last manual/automatic vacuum: __________ / __________
+Estimated dead rows: __________
+Main-file bytes: __________  Index bytes: __________
+
+AFTER NEW INSERTS
+Live rows: __________  Main-file bytes: __________  Index bytes: __________
+
+Explanation: The changed live-row count shows __________. The before-and-after column statistics and scan estimates show __________. The vacuum timestamp or report and size measurements show __________. Another maintenance event or measurement limitation to account for is __________.
+
+Reference for interpreting the worksheet: EXPLAIN’s ANALYZE option executes the query and reports actual plan-node rows. ([postgresql.org](https://www.postgresql.org/docs/current/sql-explain.html?utm_source=openai)) The pg_stats frequencies describe estimated value frequencies gathered through analysis. ([postgresql.org](https://www.postgresql.org/docs/18/view-pg-stats.html?utm_source=openai)) The table-maintenance counters include estimated dead and modified rows and separate manual and automatic maintenance times. ([postgresql.org](https://www.postgresql.org/docs/18/monitoring-stats.html?utm_source=openai)) Plain VACUUM generally makes dead-row space reusable rather than returning an equal amount to the operating system. ([postgresql.org](https://www.postgresql.org/docs/18/routine-vacuuming.html?utm_source=openai)) pg_relation_size and pg_indexes_size measure different parts of the table’s storage. ([postgresql.org](https://www.postgresql.org/docs/18/functions-admin.html?utm_source=openai))
+
+Verified course plan date: 2026-11-04

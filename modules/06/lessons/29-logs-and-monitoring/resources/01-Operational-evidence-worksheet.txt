@@ -1,0 +1,12 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 29: Logs and Monitoring
+Resource: Operational evidence worksheet
+Purpose: Record a reproducible observation without confusing a live activity sample with a completed duration.
+
+Environment: server version ______; database ______; observation time and time zone ______; monitoring role ______; track_activities ______.
+Workload connection: application_name ______; pg_backend_pid() ______; action or request ______; log_min_duration_statement in the workload session ______.
+Live sample 1: observation time ______; pid ______; state ______; query_start ______; elapsed ______; wait_event_type ______; wait_event ______; relevant query text ______.
+Live sample 2: observation time ______; pid ______; state ______; query_start ______; elapsed ______; wait_event_type ______; wait_event ______; relevant query text ______.
+Completed evidence: psql timing, if measured ______; log destination ______; log timestamp ______; logged duration ______; logged statement ______; logged pid, if present ______.
+Diagnosis: The observation establishes ______. It does not, by itself, establish ______. Evidence linking the workload action to the observation ______. Access or visibility limitation affecting the record ______.
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,38 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 28: Statistics and Vacuum
+Resource: Statistics and vacuum practice commands
+Purpose: Reproduce the controlled plan, maintenance, and space observations in a disposable database.
+
+Run in psql while connected to a disposable database you own. Use a database in which public.stats_vacuum_lab_28 does not already exist. Run each statement separately; do not wrap VACUUM in an explicit transaction. Record each EXPLAIN output and each statistics-and-size result before moving on.
+
+SELECT current_database();
+CREATE TABLE public.stats_vacuum_lab_28 (id integer PRIMARY KEY, state text NOT NULL, note text NOT NULL);
+INSERT INTO public.stats_vacuum_lab_28 (id, state, note) SELECT n, CASE WHEN n <= 1000 THEN 'open' ELSE 'closed' END, repeat('x', 80) FROM generate_series(1, 100000) AS n;
+CREATE INDEX stats_vacuum_lab_28_state_idx ON public.stats_vacuum_lab_28 (state);
+VACUUM (ANALYZE) public.stats_vacuum_lab_28;
+
+-- Baseline: column distribution, executed plan, maintenance and space.
+SELECT most_common_vals::text, most_common_freqs FROM pg_stats WHERE schemaname = 'public' AND tablename = 'stats_vacuum_lab_28' AND attname = 'state';
+EXPLAIN (ANALYZE, BUFFERS) SELECT id FROM public.stats_vacuum_lab_28 WHERE state = 'open';
+SELECT n_dead_tup, n_mod_since_analyze, last_vacuum, last_autovacuum, last_analyze, last_autoanalyze, pg_relation_size('public.stats_vacuum_lab_28') AS heap_bytes, pg_indexes_size('public.stats_vacuum_lab_28') AS index_bytes FROM pg_stat_user_tables WHERE schemaname = 'public' AND relname = 'stats_vacuum_lab_28';
+
+-- Change the distribution; inspect before maintenance.
+UPDATE public.stats_vacuum_lab_28 SET state = 'open', note = repeat('y', 80) WHERE id BETWEEN 1001 AND 81000;
+SELECT state, count(*) FROM public.stats_vacuum_lab_28 GROUP BY state ORDER BY state;
+EXPLAIN (ANALYZE, BUFFERS) SELECT id FROM public.stats_vacuum_lab_28 WHERE state = 'open';
+SELECT n_dead_tup, n_mod_since_analyze, last_vacuum, last_autovacuum, last_analyze, last_autoanalyze, pg_relation_size('public.stats_vacuum_lab_28') AS heap_bytes, pg_indexes_size('public.stats_vacuum_lab_28') AS index_bytes FROM pg_stat_user_tables WHERE schemaname = 'public' AND relname = 'stats_vacuum_lab_28';
+
+-- Refresh planner statistics; compare before vacuuming.
+ANALYZE public.stats_vacuum_lab_28;
+SELECT most_common_vals::text, most_common_freqs FROM pg_stats WHERE schemaname = 'public' AND tablename = 'stats_vacuum_lab_28' AND attname = 'state';
+SELECT n_mod_since_analyze, last_analyze, last_autoanalyze FROM pg_stat_user_tables WHERE schemaname = 'public' AND relname = 'stats_vacuum_lab_28';
+EXPLAIN (ANALYZE, BUFFERS) SELECT id FROM public.stats_vacuum_lab_28 WHERE state = 'open';
+
+-- Reclaim reusable space; compare measured bytes.
+VACUUM (VERBOSE) public.stats_vacuum_lab_28;
+SELECT n_dead_tup, n_mod_since_analyze, last_vacuum, last_autovacuum, last_analyze, last_autoanalyze, pg_relation_size('public.stats_vacuum_lab_28') AS heap_bytes, pg_indexes_size('public.stats_vacuum_lab_28') AS index_bytes FROM pg_stat_user_tables WHERE schemaname = 'public' AND relname = 'stats_vacuum_lab_28';
+INSERT INTO public.stats_vacuum_lab_28 (id, state, note) SELECT n, 'closed', repeat('z', 80) FROM generate_series(100001, 150000) AS n;
+SELECT count(*) AS live_rows, pg_relation_size('public.stats_vacuum_lab_28') AS heap_bytes, pg_indexes_size('public.stats_vacuum_lab_28') AS index_bytes FROM public.stats_vacuum_lab_28;
+
+If maintenance counters appear unchanged just after a command, allow a short reporting interval and repeat the read outside a long-running transaction. An automatic maintenance timestamp is part of the evidence, not a value to discard.
+
+Verified course plan date: 2026-11-04

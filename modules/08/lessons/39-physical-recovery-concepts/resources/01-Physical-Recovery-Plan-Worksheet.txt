@@ -1,0 +1,119 @@
+PostgreSQL: Database Design, Indexing and Performance Tuning — Lesson 39: Physical Recovery Concepts
+Resource: Physical Recovery Plan Worksheet
+Purpose: Provides a reusable structure for documenting the base backup, WAL range, recovery target, timeline, storage, and configuration dependencies of a PostgreSQL physical recovery plan.
+
+PHYSICAL RECOVERY PLAN WORKSHEET
+
+SYSTEM
+System or cluster name:
+Business owner:
+Technical owner:
+Source PostgreSQL major version:
+Source environment:
+Plan revision date:
+
+RECOVERY SCENARIO
+Failure or unwanted event:
+Observed event time:
+Time zone or UTC offset:
+Evidence used to choose the target:
+Recovery destination:
+Reason the destination is isolated from the source:
+
+1. RECOVERY TARGET
+Target type: time / named restore point / other supported target
+Exact target value:
+Time zone or UTC offset:
+Target is later than the selected base-backup end: yes / no
+Action at target: pause / shutdown / promote
+Reason this target excludes the unwanted state:
+
+2. PHYSICAL BASE BACKUP
+Backup identifier:
+Backup type: full / combined synthetic full
+Backup format:
+Backup start time:
+Backup end time:
+Storage location:
+PostgreSQL major version:
+Entire cluster included: yes / no
+Tablespaces recorded: yes / no
+Tablespace paths or mappings:
+backup_manifest retained: yes / no
+Required ownership and permissions:
+
+3. WAL REQUIREMENT
+Archive location or service:
+Archiving mechanism:
+WAL is available from at least the start of the base backup: yes / no
+WAL is available continuously through the recovery target: yes / no
+Method used to detect archive failures or gaps:
+Retention period:
+Timeline history files retained: yes / no
+Recovery retrieval mechanism:
+Credentials or keys required for retrieval:
+
+4. TIMELINE
+Timeline current when the base backup was taken:
+Intended recovery timeline: latest / current / explicit ID
+Reason for the selection:
+Known previous recoveries or failovers:
+Required .history files present:
+
+5. STORAGE AND CAPACITY
+Base backup failure domain:
+WAL archive failure domain:
+Configuration-record failure domain:
+Can source-host loss also remove these copies: yes / no
+Estimated restored data-directory capacity:
+Estimated tablespace capacity:
+Additional capacity for WAL, logs, and working files:
+Archive access available from the isolated destination: yes / no
+Encryption-key or secret dependency:
+Retention rule preserves complete base-plus-WAL chains: yes / no
+
+6. CONFIGURATION KNOWLEDGE
+postgresql.conf location:
+pg_hba.conf location:
+pg_ident.conf location:
+Included configuration files:
+Data-directory location:
+Tablespace locations:
+Installed extensions:
+Required shared libraries:
+Service-startup method:
+Operating-system account:
+Required ownership and permissions:
+Restricted recovery-access policy:
+Archive retrieval configuration:
+External dependencies:
+
+7. RECOVERY SETTINGS
+restore_command:
+recovery target setting:
+recovery_target_timeline:
+recovery_target_action:
+Location of recovery.signal:
+
+CONCEPTUAL VALIDITY GATE
+[ ] The base backup completed before the selected target.
+[ ] The backup represents the complete PostgreSQL cluster.
+[ ] All tablespaces and required paths are recorded.
+[ ] Required WAL is continuous from the backup through the target.
+[ ] Timeline history files are retained.
+[ ] The intended timeline is identified.
+[ ] Backup material is protected from the source failure scenario.
+[ ] Retention preserves a complete recoverable chain.
+[ ] The recovery destination has sufficient capacity.
+[ ] Compatible PostgreSQL software and required libraries are available.
+[ ] Configuration, access, permissions, credentials, and keys are recorded.
+[ ] The target and time zone are unambiguous.
+[ ] The recovery destination is isolated.
+
+Plan status: conceptually complete / incomplete
+Open issue owner:
+Open issue due date:
+
+A completed worksheet describes a recovery plan. It is not evidence that a restore has been executed successfully.
+
+Verified course plan date: 2026-11-04
