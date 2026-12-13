@@ -17,3 +17,9 @@ You granted the application only the access needed for its workflow and verified
 ## Next lesson
 
 Next, you will bound database connections and diagnose a controlled exhaustion scenario.
+
+## Atomic checkout checks
+
+Use [setup and assertions](practice/README.md) in a fresh private PostgreSQL
+18 cluster. The checkout rejects a zero-row stock update before committing;
+insufficient stock must leave no new order or order item.

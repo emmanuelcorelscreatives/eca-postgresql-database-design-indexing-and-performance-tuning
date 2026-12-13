@@ -3,6 +3,10 @@ Resource: orders_lab_roles.sql
 Purpose: Reproduce the isolated PostgreSQL 18 role, grant, workflow, and denial test in a fresh orders_lab database.
 
 -- Use a fresh, disposable database named orders_lab. Run the setup as a PostgreSQL administrator able to create roles and set the owning role. Run the checkout block only once per fresh database.
+-- This downloadable handout has documentary wrappers and is not raw SQL.
+-- For scripted execution use practice/checkout_setup.sql, then
+-- practice/assertions.sql with psql -X -v ON_ERROR_STOP=1. Run the
+-- three interactive denial statements separately; expected errors stop scripts.
 -- Setup
 CREATE ROLE order_owner NOLOGIN;
 CREATE ROLE order_runtime NOLOGIN;
@@ -45,7 +49,7 @@ SELECT has_schema_privilege('order_app', 'shop', 'USAGE') AS schema_usage,
        pg_has_role('order_app', 'order_runtime', 'USAGE') AS runtime_inherited,
        pg_has_role('order_app', 'order_owner', 'MEMBER') AS owner_membership;
 
--- Test the effective application role. Inspect the UPDATE result before committing.
+-- Test the effective application role. Row-count failure aborts checkout before COMMIT.
 SET ROLE order_app;
 SELECT current_user;
 SELECT customer_id FROM shop.customers WHERE customer_id = 11;
@@ -53,12 +57,21 @@ SELECT sku, available FROM shop.inventory WHERE sku = 'PEN-01';
 BEGIN;
 INSERT INTO shop.orders (order_id, customer_id, state) VALUES (900001, 11, 'placed');
 INSERT INTO shop.order_items (order_id, line_no, sku, quantity) VALUES (900001, 1, 'PEN-01', 2);
-UPDATE shop.inventory
-SET available = available - 2
-WHERE sku = 'PEN-01' AND available >= 2
-RETURNING sku, available;
--- Commit only if the UPDATE returned the intended row; otherwise issue ROLLBACK instead.
+-- A zero-row UPDATE is not a SQL error. Reject it inside this transaction
+-- before COMMIT, so checkout cannot persist an order without its reservation.
+DO $$
+DECLARE reserved_rows integer;
+BEGIN
+  UPDATE shop.inventory
+  SET available = available - 2
+  WHERE sku = 'PEN-01' AND available >= 2;
+  GET DIAGNOSTICS reserved_rows = ROW_COUNT;
+  IF reserved_rows <> 1 THEN
+    RAISE EXCEPTION 'Checkout rejected: insufficient stock or missing SKU';
+  END IF;
+END $$;
 COMMIT;
+SELECT sku, available FROM shop.inventory WHERE sku = 'PEN-01';
 SELECT o.order_id, i.sku, i.quantity, v.available
 FROM shop.orders AS o
 JOIN shop.order_items AS i USING (order_id)
